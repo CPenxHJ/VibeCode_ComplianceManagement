@@ -244,7 +244,7 @@ function seed(){
     {id:uid(),clauseId:clauses[3].id,by:'u6',at:Date.now()-40*864e5,state:'rejected',file:'patch_oct.xlsx',note:'3 servers pending.',decidedBy:'u4',decidedAt:Date.now()-39*864e5,comment:'Please add the planned patch dates for the 3 servers.'},
     {id:uid(),clauseId:clauses[5].id,by:'u2',at:Date.now()-60*864e5,state:'approved',file:'',note:'Count matched the book balance.',decidedBy:'u3',decidedAt:Date.now()-59*864e5,comment:''}];
   users.forEach(u=>u.login=u.name.split(" ")[0].toLowerCase());
-  return {v:13,agencies:[{id:'alpha',name:'Agency-Alpha'},{id:'bravo',name:'Agency-Bravo'}],depts:[{id:'it',name:'IT'},{id:'fin',name:'Finance'},{id:'hr',name:'HR'}],users,clauses,subs,dels:[{id:uid(),unit:'alpha-it',from:'u4',to:'u5',until:ymd(new Date(Date.now()+10*864e5))}]};
+  return {v:14,agencies:[{id:'alpha',name:'Agency-Alpha'},{id:'bravo',name:'Agency-Bravo'}],depts:[{id:'it',name:'IT'},{id:'fin',name:'Finance'},{id:'hr',name:'HR'}],users,clauses,subs,dels:[{id:uid(),unit:'alpha-it',from:'u4',to:'u5',until:ymd(new Date(Date.now()+10*864e5))}]};
 }
 function mutate(b){
   const rows=b.rows.map(r=>r.slice());
@@ -277,7 +277,7 @@ function diff(prev,cur,lg){
 /* ---------- state ---------- */
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||S.v!==13)S=seed();
+if(!S||S.v!==14)S=seed();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let sid=null;try{sid=localStorage.getItem('ctp-session')}catch(e){}
 const me=()=>S.users.find(u=>u.id===sid)||null;
