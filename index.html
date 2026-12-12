@@ -9,16 +9,16 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap">
 <style>
 :root{color-scheme:light;
---bg:light-dark(#fff4f0,#17142e);--card:light-dark(#ffffff,#221e40);--soft:light-dark(#fde7e1,#2c2752);
---ink:light-dark(#1d1846,#f4f1ff);--mute:light-dark(#5b5585,#b9b3e0);--line:light-dark(#efd9d2,#3a3466);
---pri:light-dark(#3b2fc9,#a99dff);--on:light-dark(#ffffff,#17142e);--acc:light-dark(#ff5f4a,#ff8a78);
+--bg:light-dark(#ffffff,#17142e);--card:light-dark(#ffffff,#221e40);--soft:light-dark(#f1f3f6,#2c2752);
+--ink:light-dark(#1d1846,#f4f1ff);--mute:light-dark(#5b5585,#b9b3e0);--line:light-dark(#e3e6ec,#3a3466);
+--pri:light-dark(#3b2fc9,#a99dff);--on:light-dark(#ffffff,#17142e);--acc:light-dark(#e8590c,#ff9f5a);
 --ok:light-dark(#0b8f74,#5fd8b8);--okb:light-dark(#dcf6ee,#143a34);--warn:light-dark(#b86e00,#ffc25c);--warnb:light-dark(#fff1d2,#3d3016);
---bad:light-dark(#d4304a,#ff7d90);--badb:light-dark(#ffe1e6,#45202b)}
+--bad:light-dark(#d4304a,#ff7d90);--badb:light-dark(#fdeceb,#45202b)}
 :root.dark{color-scheme:dark}
 #mode{background:rgb(255 255 255/.14);color:var(--on);font-size:15px}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg) no-repeat right -60px bottom -40px/min(520px,70vw) fixed;color:var(--ink);font:16px/1.55 Nunito,"Segoe UI",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,"Segoe UI",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 h1,h2,h3{line-height:1.08;margin:0;font-weight:900}
 h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(22px,3vw,28px)}h3{font-size:18px}
 a{color:var(--pri)}
@@ -40,22 +40,39 @@ header .wrap{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;paddin
 header a{color:var(--on);text-decoration:none;font-weight:900;font-size:20px;display:flex;gap:8px;align-items:center}
 header nav{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;align-items:center}
 header nav a{font-size:15px;font-weight:800;padding:8px 12px;border-radius:12px;background:rgb(255 255 255/.14)}
-header select{width:auto;background:var(--on);color:var(--pri);border:0;font-weight:800}
+#whoami{font-size:14px;line-height:1.25;text-align:right}#whoami b{display:block;font-size:15px}
+#logout{background:var(--on);color:var(--pri)}
+.login{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+.login form{display:grid;gap:14px}
+.login .err{color:var(--bad);font-weight:800;min-height:1.5em;margin:0}
+.demo td,.demo th{padding:6px 8px}
+.login svg{width:100%;height:auto;max-height:420px}
+@media(max-width:760px){.login{grid-template-columns:1fr}.login svg{max-height:200px;order:-1}}
 .badge{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--acc);color:#fff;font-size:13px;padding:0 6px}
 .card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(16px,2.4vw,24px)}
-.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
-.hero p{font-size:18px;color:var(--mute);max-width:34em}
-.hero svg{width:100%;height:auto;max-height:420px}
-@media(max-width:760px){.hero{grid-template-columns:1fr}.hero svg{max-height:260px}}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.hero p{font-size:18px;color:var(--mute);max-width:34em;margin:4px 0 0}
+.hero svg{width:100%;height:auto;max-height:340px;margin-top:-56px}
+h1.title{white-space:nowrap;font-size:clamp(26px,4.2vw,50px);margin-bottom:8px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero svg{max-height:260px;margin-top:0}}
+@media(max-width:520px){h1.title{white-space:normal}}
 .stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
-.stat{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 16px}
-.stat b{display:block;font-size:30px;line-height:1.1}
+.stat{flex:1 1 96px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 12px;font-size:14px;line-height:1.3}
+.stat b{display:block;font-size:28px;line-height:1.1}
 .stat.hot b{color:var(--acc)}
+a.stat{color:var(--ink);text-decoration:none;border-color:var(--acc);transition:transform .15s}
+a.stat:hover{transform:translateY(-2px)}
+.stat .go{display:block;font-size:13px;font-weight:800;color:var(--acc)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
 .tile{display:grid;gap:6px;text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;transition:transform .15s}
 .tile:hover{transform:translateY(-3px);border-color:var(--pri)}
 .tile .role{font-size:14px;font-weight:800;color:var(--pri)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tag{display:inline-block;border-radius:8px;padding:1px 8px;font-size:13px;font-weight:800;white-space:nowrap;margin:1px 4px 1px 0;vertical-align:middle}
+.tag.ag{background:light-dark(#d3f4dd,#16402a);color:light-dark(#0a6b35,#7fe3a6)}
+.tag.rl{background:light-dark(#fff0a8,#463c10);color:light-dark(#6b5200,#ffd95c)}
+h2 .tag{font-size:clamp(20px,2.6vw,26px);padding:2px 12px;border-radius:12px}
+header .tag{font-size:12px}
 .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;background:var(--soft);white-space:nowrap}
 .pill.ok{background:var(--okb);color:var(--ok)}.pill.warn{background:var(--warnb);color:var(--warn)}.pill.bad{background:var(--badb);color:var(--bad)}.pill.pri{background:var(--pri);color:var(--on)}
 .mute{color:var(--mute)}.small{font-size:14px}
@@ -87,7 +104,21 @@ ul.clean li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-weight:800;z-index:30;display:none}
 footer{padding:28px max(4vw,16px);color:var(--mute);font-size:14px;text-align:center}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:2px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;max-width:none}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:800;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
-@media(prefers-reduced-motion:reduce){.tile{transition:none}}
+.hero svg *,.login svg *{transform-box:fill-box;transform-origin:center}
+.a-bob{animation:bob 4s ease-in-out infinite}
+.a-float{animation:bob 3.2s ease-in-out -1s infinite}
+.a-sway{animation:sway 5s ease-in-out infinite;transform-origin:30% 30%}
+.a-drift{animation:drift 9s ease-in-out infinite alternate}
+.a-pulse{animation:pulse 6s ease-in-out infinite}
+.a-tw{animation:tw 2.4s ease-in-out infinite}.a-tw2{animation-delay:-1.2s}
+.a-tick{stroke-dasharray:1;animation:tick 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+@keyframes sway{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(12px,-10px) rotate(-6deg)}50%{transform:translate(24px,-46px) rotate(0)}75%{transform:translate(6px,-24px) rotate(5deg)}}
+@keyframes drift{to{transform:translateX(26px)}}
+@keyframes pulse{50%{transform:scale(1.06)}}
+@keyframes tw{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(.6) rotate(45deg);opacity:.5}}
+@keyframes tick{0%,25%{stroke-dashoffset:1}45%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:1}}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}.hero svg *,.login svg *{animation:none!important}.a-tick{stroke-dashoffset:0}}
 </style>
 <script>try{if(localStorage.getItem('ctp-mode')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -96,11 +127,14 @@ footer{padding:28px max(4vw,16px);color:var(--mute);font-size:14px;text-align:ce
 <header><div class="wrap">
   <a href="#home"><span aria-hidden="true">✓</span> CTP</a>
   <nav>
-    <a href="#home">Main menu</a>
-    <a href="#reminders" id="bell">Reminders</a>
-    <a href="#admin" id="adminLink">Admin</a>
+    <span id="navIn" class="row">
+      <a href="#home">Main menu</a>
+      <a href="#people">People</a>
+      <a href="#reminders" id="bell">Reminders</a>
+      <a href="#admin" id="adminLink">Admin</a>
+    </span>
     <button id="mode" type="button" aria-pressed="false">Dark mode</button>
-    <label class="row" style="color:var(--on);font-size:14px">Viewing as <select id="who" aria-label="Viewing as"></select></label>
+    <span id="userBox" class="row"><span id="whoami"></span><button id="logout" type="button">Log out</button></span>
   </nav>
 </div></header>
 <main id="app" class="band"><div class="wrap"><h1>Compliance Tracking Portal</h1><p>Loading…</p></div></main>
@@ -113,27 +147,34 @@ footer{padding:28px max(4vw,16px);color:var(--mute);font-size:14px;text-align:ce
 const KEY='ctp-demo-v2';
 const ART=`<svg viewBox="0 0 520 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cartoon clipboard with ticks, a shield and a magnifying glass">
 <g stroke="#1d1846" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-<ellipse cx="260" cy="392" rx="210" ry="18" fill="#f6cfc4" stroke="none"/>
-<circle cx="92" cy="92" r="58" fill="#ffe7a8" stroke="none"/>
-<path d="M58 300c-30-40 0-90 40-80 10-40 70-40 80 0" fill="#fff" stroke="none" opacity=".8"/>
+<ellipse cx="260" cy="392" rx="210" ry="18" fill="#eceef2" stroke="none"/>
+<circle class="a-pulse" cx="92" cy="92" r="58" fill="#ffe7a8" stroke="none"/>
+<path class="a-drift" d="M58 300c-30-40 0-90 40-80 10-40 70-40 80 0" fill="#eef1f6" stroke="none"/>
+<g class="a-bob">
 <rect x="150" y="70" width="210" height="300" rx="26" fill="#c9c2ff"/>
 <rect x="168" y="96" width="174" height="256" rx="14" fill="#fff"/>
-<rect x="212" y="56" width="86" height="40" rx="14" fill="#ff8a78"/>
+<rect x="212" y="56" width="86" height="40" rx="14" fill="#8fb8ff"/>
 <circle cx="255" cy="70" r="7" fill="#fff"/>
 <g fill="#fff"><rect x="190" y="130" width="26" height="26" rx="7"/><rect x="190" y="186" width="26" height="26" rx="7"/><rect x="190" y="242" width="26" height="26" rx="7"/></g>
 <path d="M195 143l6 7 12-15M195 199l6 7 12-15" stroke="#0b8f74" stroke-width="5" fill="none"/>
 <path d="M230 143h86M230 199h70M230 255h80" stroke="#c9c2ff" stroke-width="8"/>
 <circle cx="230" cy="312" r="5" fill="#1d1846"/><circle cx="282" cy="312" r="5" fill="#1d1846"/>
 <path d="M240 326q16 14 32 0" fill="none"/>
-<ellipse cx="218" cy="322" rx="9" ry="5" fill="#ffb3a6" stroke="none"/><ellipse cx="294" cy="322" rx="9" ry="5" fill="#ffb3a6" stroke="none"/>
+<ellipse cx="218" cy="322" rx="9" ry="5" fill="#ffd3b8" stroke="none"/><ellipse cx="294" cy="322" rx="9" ry="5" fill="#ffd3b8" stroke="none"/>
+<path class="a-tick" d="M195 255l6 7 12-15" stroke="#0b8f74" stroke-width="5" fill="none" pathLength="1"/>
+</g>
+<g class="a-float">
 <path d="M410 170c30 10 52 8 70-6 0 70-20 112-70 138-50-26-70-68-70-138 18 14 40 16 70 6z" fill="#8fe3c8"/>
 <path d="M386 236l18 20 34-40" stroke="#1d1846" stroke-width="7" fill="none"/>
+</g>
+<g class="a-sway">
 <circle cx="110" cy="250" r="44" fill="#e9fbff"/>
 <path d="M141 281l42 42" stroke-width="14"/>
 <path d="M96 236q10-10 24-6" fill="none" stroke="#fff" stroke-width="6"/>
-<path d="M430 70l6 16 16 6-16 6-6 16-6-16-16-6 16-6zM60 160l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#ffd166"/>
+</g>
+<path class="a-tw" d="M430 70l6 16 16 6-16 6-6 16-6-16-16-6 16-6z" fill="#ffd166"/>
+<path class="a-tw a-tw2" d="M60 160l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#ffd166"/>
 </g></svg>`;
-document.body.style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(ART.replace('<svg ','<svg opacity=".09" '))}")`;
 
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -151,12 +192,16 @@ const FREQ={monthly:1,quarterly:3,'half-yearly':6,yearly:12};
 function seed(){
   const t=today();
   const users=[
-    {id:'u1',name:'Aisha Tan',admin:true,roles:{}},
-    {id:'u2',name:'Ben Lim',roles:{'alpha-it':'submitter','bravo-fin':'submitter'}},
-    {id:'u3',name:'Chloe Ng',roles:{'alpha-it':'approver','alpha-fin':'approver'}},
-    {id:'u4',name:'Daniel Ho',roles:{'alpha-fin':'submitter','bravo-it':'submitter'}},
-    {id:'u5',name:'Farah Ali',roles:{'bravo-it':'approver','bravo-fin':'approver','alpha-hr':'approver'}},
-    {id:'u6',name:'Gopal Raj',roles:{'alpha-hr':'submitter'}}];
+    {id:'u1',name:'Aisha Tan',agency:null,title:'Admin',admin:true,roles:{}},
+    {id:'u2',name:'Ben Lim',agency:'alpha',title:'Finance Officer',roles:{'alpha-fin':'submitter'}},
+    {id:'u3',name:'Chloe Ng',agency:'alpha',title:'Finance Manager',roles:{'alpha-fin':'approver'}},
+    {id:'u4',name:'Daniel Ho',agency:'alpha',title:'IT Manager',roles:{'alpha-it':'approver'}},
+    {id:'u5',name:'Farah Ali',agency:'alpha',title:'CEO',allDepts:true,roles:{'alpha-hr':'approver'}},
+    {id:'u6',name:'Gopal Raj',agency:'alpha',title:'IT Officer',roles:{'alpha-it':'submitter','alpha-hr':'submitter'}},
+    {id:'u7',name:'Hannah Koh',agency:'bravo',title:'IT Manager',roles:{'bravo-it':'approver'}},
+    {id:'u8',name:'Ivan Tay',agency:'bravo',title:'IT Officer',roles:{'bravo-it':'submitter'}},
+    {id:'u9',name:'Jasmine Lee',agency:'bravo',title:'Finance Manager',roles:{'bravo-fin':'approver'}},
+    {id:'u10',name:'Kumar Suresh',agency:'bravo',title:'Finance Officer',roles:{'bravo-fin':'submitter'}}];
   const accCols=['User ID','Name','Role','Status','Last login'];
   const accRows=[['S1021','Alan Koh','Admin','Active','2026-11-28'],['S1022','Bella Chua','User','Active','2026-12-01'],['S1031','Chen Wei','User','Active','2026-11-30'],['S1040','Devi Nair','Approver','Active','2026-11-25'],['S1044','Edwin Yeo','User','Disabled','2026-08-02'],['S1052','Fiona Lee','User','Active','2026-12-02'],['S1060','Grace Ong','Admin','Active','2026-11-29'],['S1063','Hafiz Rahman','User','Active','2026-11-27']];
   const venCols=['Vendor ID','Vendor','Bank','Account (last 4)'];
@@ -176,12 +221,13 @@ function seed(){
   const ac=clauses[0];
   const cur=mutate(ac.baseline);
   const subs=[
-    {id:uid(),clauseId:ac.id,by:'u2',at:Date.now()-864e5,state:'submitted',file:'users_dec.xlsx',cols:cur.cols,rows:cur.rows,note:'One new joiner, one leaver removed, and Bella moved to Approver after her promotion.',diff:diff(ac.baseline,cur,ac.logic)},
-    {id:uid(),clauseId:clauses[1].id,by:'u2',at:Date.now()-20*864e5,state:'approved',file:'logreview_nov.xlsx',note:'No anomalies this month.',decidedBy:'u3',decidedAt:Date.now()-19*864e5,comment:'Noted, thanks.'},
-    {id:uid(),clauseId:clauses[2].id,by:'u2',at:Date.now()-150*864e5,state:'approved',file:'restore_test.pdf',note:'Restored finance DB in 42 minutes.',decidedBy:'u3',decidedAt:Date.now()-149*864e5,comment:''},
-    {id:uid(),clauseId:clauses[3].id,by:'u2',at:Date.now()-40*864e5,state:'rejected',file:'patch_oct.xlsx',note:'3 servers pending.',decidedBy:'u3',decidedAt:Date.now()-39*864e5,comment:'Please add the planned patch dates for the 3 servers.'},
-    {id:uid(),clauseId:clauses[5].id,by:'u4',at:Date.now()-60*864e5,state:'approved',file:'',note:'Count matched the book balance.',decidedBy:'u3',decidedAt:Date.now()-59*864e5,comment:''}];
-  return {v:2,agencies:[{id:'alpha',name:'Agency-Alpha'},{id:'bravo',name:'Agency-Bravo'}],depts:[{id:'it',name:'IT'},{id:'fin',name:'Finance'},{id:'hr',name:'HR'}],users,clauses,subs,dels:[{id:uid(),unit:'bravo-it',from:'u5',to:'u3',until:ymd(new Date(Date.now()+10*864e5))}],me:'u2'};
+    {id:uid(),clauseId:ac.id,by:'u6',at:Date.now()-864e5,state:'submitted',file:'users_dec.xlsx',cols:cur.cols,rows:cur.rows,note:'One new joiner, one leaver removed, and Bella moved to Approver after her promotion.',diff:diff(ac.baseline,cur,ac.logic)},
+    {id:uid(),clauseId:clauses[1].id,by:'u6',at:Date.now()-20*864e5,state:'approved',file:'logreview_nov.xlsx',note:'No anomalies this month.',decidedBy:'u4',decidedAt:Date.now()-19*864e5,comment:'Noted, thanks.'},
+    {id:uid(),clauseId:clauses[2].id,by:'u6',at:Date.now()-150*864e5,state:'approved',file:'restore_test.pdf',note:'Restored finance DB in 42 minutes.',decidedBy:'u4',decidedAt:Date.now()-149*864e5,comment:''},
+    {id:uid(),clauseId:clauses[3].id,by:'u6',at:Date.now()-40*864e5,state:'rejected',file:'patch_oct.xlsx',note:'3 servers pending.',decidedBy:'u4',decidedAt:Date.now()-39*864e5,comment:'Please add the planned patch dates for the 3 servers.'},
+    {id:uid(),clauseId:clauses[5].id,by:'u2',at:Date.now()-60*864e5,state:'approved',file:'',note:'Count matched the book balance.',decidedBy:'u3',decidedAt:Date.now()-59*864e5,comment:''}];
+  users.forEach(u=>u.login=u.name.split(" ")[0].toLowerCase());
+  return {v:6,agencies:[{id:'alpha',name:'Agency-Alpha'},{id:'bravo',name:'Agency-Bravo'}],depts:[{id:'it',name:'IT'},{id:'fin',name:'Finance'},{id:'hr',name:'HR'}],users,clauses,subs,dels:[{id:uid(),unit:'alpha-it',from:'u4',to:'u5',until:ymd(new Date(Date.now()+10*864e5))}]};
 }
 function mutate(b){
   const rows=b.rows.map(r=>r.slice());
@@ -214,10 +260,24 @@ function diff(prev,cur,lg){
 /* ---------- state ---------- */
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||S.v!==2)S=seed();
+if(!S||S.v!==6)S=seed();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const me=()=>S.users.find(u=>u.id===S.me)||S.users[0];
+let sid=null;try{sid=localStorage.getItem('ctp-session')}catch(e){}
+const me=()=>S.users.find(u=>u.id===sid)||null;
+const setSession=id=>{sid=id;try{id?localStorage.setItem('ctp-session',id):localStorage.removeItem('ctp-session')}catch(e){}};
+const unitsOf=x=>units().filter(n=>x.roles[n.key]||canApprove(x,n.key)).map(n=>n.key);
+const seesUser=(u,x)=>u.id===x.id||u.admin||(!x.admin&&x.agency===u.agency&&(u.allDepts||unitsOf(x).some(k=>unitsOf(u).includes(k))));
 const uname=id=>S.users.find(u=>u.id===id)?.name||'Unknown';
+const agName=id=>S.agencies.find(a=>a.id===id)?.name||'';
+const label=u=>u.admin?'Admin, all agencies':`${agName(u.agency)} - ${u.title}`;
+const agTag=t=>`<span class="tag ag">${esc(t)}</span>`;
+const rlTag=t=>`<span class="tag rl">${esc(t)}</span>`;
+const who=u=>u.admin?agTag('All agencies')+rlTag('Admin'):agTag(agName(u.agency))+rlTag(u.title);
+const unitTag=k=>{const n=unitOf(k);return n?`${agTag(n.a.name)} ${esc(n.d.name)}`:esc(k)};
+const seesAg=(u,a)=>u.admin||u.agency===a;
+const seesUnit=(u,k)=>u.admin||(seesAg(u,k.split('-')[0])&&(u.allDepts||!!u.roles[k]||canApprove(u,k)));
+const myAgencies=u=>S.agencies.filter(a=>S.depts.some(d=>seesUnit(u,`${a.id}-${d.id}`)));
+const myClauses=u=>S.clauses.filter(c=>seesUnit(u,c.unit));
 const units=()=>S.agencies.flatMap(a=>S.depts.map(d=>({key:`${a.id}-${d.id}`,a,d})));
 const unitOf=k=>units().find(u=>u.key===k);
 const unitName=k=>{const u=unitOf(k);return u?`${u.a.name} · ${u.d.name}`:k};
@@ -273,18 +333,18 @@ function diffBox(df){
 /* ---------- views ---------- */
 function vHome(){
   const u=me(),ts=toSubmit(u).length,ta=toApprove(u).length,rm=reminders(u).length;
-  const all=S.clauses.length,done=S.clauses.filter(c=>c.status==='done').length,over=S.clauses.filter(c=>c.status!=='done'&&days(next(c))<0).length;
+  const mc=myClauses(u),dn=c=>days(next(c)),over=mc.filter(c=>c.status!=='done'&&dn(c)<0).length;
+  const d30=mc.filter(c=>dn(c)>=0&&dn(c)<=30).length,d60=mc.filter(c=>dn(c)>30&&dn(c)<=60).length;
   app.innerHTML=`<div class="wrap">
-  <div class="hero"><div><h1>Compliance Tracking Portal</h1>
-    <p>This portal helps you manage compliance across your organisation: track every IM8 clause, submit evidence, get approvals and keep a record of past reviews, all in one place.</p>
-    <p class="small">Hi ${esc(u.name.split(' ')[0])}, here's your summary. Pick an agency and department below to see the details.</p>
-    <div class="stats"><div class="stat ${ts?'hot':''}"><b>${ts}</b>to submit</div><div class="stat ${ta?'hot':''}"><b>${ta}</b>to approve</div><div class="stat"><b>${done}/${all}</b>clauses done</div><div class="stat ${over?'hot':''}"><b>${over}</b>overdue</div></div>
-    ${rm?`<p style="margin-top:14px"><a href="#reminders">You have ${rm} reminder${rm>1?'s':''} →</a></p>`:''}
+  <h1 class="title">Compliance Tracking Portal</h1>
+  <div class="hero"><div>
+    <p>Hi ${esc(u.name.split(' ')[0])}, here's your summary. Pick an agency and department below to see the details.</p>
+    <div class="stats">${[[ts,'to submit'],[ta,'to approve']].map(([n,t])=>n?`<a class="stat hot" href="#reminders" title="See your reminders"><b>${n}</b>${t}<span class="go">View →</span></a>`:`<div class="stat"><b>0</b>${t}</div>`).join('')}<div class="stat ${over?'hot':''}"><b>${over}</b>overdue</div><div class="stat"><b>${d30}</b>due in 30 days</div><div class="stat"><b>${d60}</b>due in 31–60 days</div></div>
   </div>${ART}</div>
-  ${S.agencies.map(a=>`<section><h2>${esc(a.name)}</h2><div class="grid">${S.depts.map(d=>{const k=`${a.id}-${d.id}`,cs=S.clauses.filter(c=>c.unit===k);
+  ${myAgencies(u).map(a=>`<section><h2>${agTag(a.name)}</h2><div class="grid">${S.depts.filter(d=>seesUnit(u,`${a.id}-${d.id}`)).map(d=>{const k=`${a.id}-${d.id}`,cs=S.clauses.filter(c=>c.unit===k);
     const role=u.roles[k]||(canApprove(u,k)?'acting approver':u.admin?'admin':'');
     const pend=S.subs.filter(s=>s.state==='submitted'&&cs.some(c=>c.id===s.clauseId)).length,ov=cs.filter(c=>c.status!=='done'&&days(next(c))<0).length;
-    return `<a class="tile" href="#${k}"><h3>${esc(d.name)} dashboard</h3><span class="mute small">${cs.length} clause${cs.length===1?'':'s'}</span><div class="row">${pend?`<span class="pill warn">${pend} awaiting approval</span>`:''}${ov?`<span class="pill bad">${ov} overdue</span>`:''}${!pend&&!ov?'<span class="pill ok">All on track</span>':''}</div>${role?`<span class="role">Your role: ${esc(role)}</span>`:''}</a>`}).join('')}</div></section>`).join('')}
+    return `<a class="tile" href="#${k}"><h3>${esc(d.name)} dashboard</h3><span class="mute small">${cs.length} clause${cs.length===1?'':'s'}</span><div class="row">${pend?`<span class="pill warn">${pend} awaiting approval</span>`:''}${ov?`<span class="pill bad">${ov} overdue</span>`:''}${!pend&&!ov?'<span class="pill ok">All on track</span>':''}</div>${role?`<span class="small">Your role: ${rlTag(role)}</span>`:''}</a>`}).join('')}</div></section>`).join('')}
   </div>`;
 }
 
@@ -298,15 +358,18 @@ function vUnit(k){
   const hist=S.subs.filter(s=>s.state!=='submitted'&&cs.some(c=>c.id===s.clauseId)).sort((a,b)=>(b.decidedAt||b.at)-(a.decidedAt||a.at));
   const cl=id=>S.clauses.find(c=>c.id===id);
   app.innerHTML=`<div class="wrap">
-  <p class="small"><a href="#home">Main menu</a> › ${esc(un.a.name)}</p>
-  <div class="row" style="justify-content:space-between"><h1>${esc(un.d.name)} dashboard</h1><span class="pill pri">${ap?(u.roles[k]==='approver'?'You approve here':'Acting approver'):sb?'You submit here':u.admin?'Admin view':'View only'}</span></div>
+  <p class="small"><a href="#home">Main menu</a> › ${agTag(un.a.name)}</p>
+  <div class="row" style="justify-content:space-between"><h1>${esc(un.d.name)} dashboard</h1>${rlTag(ap?(u.roles[k]==='approver'?'You approve here':'Acting approver'):sb?'You submit here':u.admin?'Admin view':'View only')}</div>
   <p class="mute">Approver: ${approvers(k).map(x=>esc(x.name)).join(', ')||'not assigned'}${del?` · ${esc(uname(del.from))} is away until ${fmt(del.until)}, ${esc(uname(del.to))} is covering`:''}</p>
   ${ap?`<section class="card todo"><h2>Things to approve</h2>${tA.length?`<ul class="clean">${tA.map(s=>{const c=cl(s.clauseId);return `<li><span><b>${esc(c.ref)} ${esc(c.title)}</b><br><span class="small mute">From ${esc(uname(s.by))}, ${fmtT(s.at)}${s.diff?` · ${s.diff.added.length+s.diff.removed.length+s.diff.changed.length} changes highlighted`:''}</span></span><button data-review="${s.id}">Review</button></li>`}).join('')}</ul>`:'<p class="empty">Nothing waiting for you.</p>'}</section>`:''}
   ${sb?`<section class="card todo"><h2>Things to submit</h2>${tS.length?`<ul class="clean">${tS.map(c=>{const ls=lastSub(c);return `<li><span><b>${esc(c.ref)} ${esc(c.title)}</b> ${dueTag(c)}<br><span class="small mute">${c.mode==='auto'?'Automated: upload raw data, CTP does the compare':'Manual: attach the file and write to your RO'}${ls&&ls.state==='rejected'?` · Returned: ${esc(ls.comment)}`:''}</span></span><button data-submit="${c.id}">Start</button></li>`}).join('')}</ul>`:'<p class="empty">Nothing to submit right now.</p>'}
     ${mine.length?`<h3 style="margin-top:16px">Sent and waiting</h3><ul class="clean" style="margin-top:8px">${mine.map(s=>{const c=cl(s.clauseId);return `<li><span><b>${esc(c.ref)} ${esc(c.title)}</b><br><span class="small mute">Sent ${fmtT(s.at)}. Locked: withdraw it to make changes.</span></span><span class="row"><button class="ghost sm" data-view="${s.id}">View</button><button class="bad sm" data-withdraw="${s.id}">Withdraw</button></span></li>`}).join('')}</ul>`:''}</section>`:''}
-  <section><h2>IM8 clauses</h2><div class="card scroll" style="padding:8px"><table class="stack"><thead><tr><th>IM8 clause</th><th>Description</th><th>Last done</th><th>Next to be done</th><th>Link to SharePoint for approvals</th><th>Mode</th><th>Status</th></tr></thead><tbody>
-  ${cs.map(c=>`<tr><td><b>${esc(c.ref)}</b><br>${esc(c.title)}</td><td>${esc(c.desc)}</td><td>${fmt(c.lastDone)}</td><td>${fmt(next(c))}</td><td class="sp">${esc(c.sp)}</td><td><span class="pill">${c.mode==='auto'?'Automated':'Manual'}</span></td><td><div class="row">${dueTag(c)}${pending(c)?'<span class="pill warn">With RO</span>':''}${ap||sb||u.admin?`<button class="ghost sm" data-toggle="${c.id}">${c.status==='done'?'Set not done':'Set done'}</button>`:''}</div></td></tr>`).join('')||'<tr><td colspan="7" class="empty">No clauses yet. An admin can add them.</td></tr>'}
-  </tbody></table></div></section>
+  ${!cs.length?'<section><h2>Clauses</h2><p class="empty">No clauses yet. An admin can add them.</p></section>':''}
+  ${[['Overdue or due within 30 days','Nothing overdue or due in the next 30 days.',c=>days(next(c))<=30],['Upcoming in 31 to 60 days','Nothing coming up in 31 to 60 days.',c=>days(next(c))>30&&days(next(c))<=60],['Later','',c=>days(next(c))>60]].map(([h,empty,f])=>{const list=cs.filter(f).sort((a,b)=>next(a).localeCompare(next(b)));
+  if(!cs.length||(!list.length&&!empty))return '';
+  return `<section><div class="row" style="margin-bottom:12px"><h2>${h}</h2><span class="pill">${list.length} clause${list.length===1?'':'s'}</span></div>${!list.length?`<p class="empty">${empty}</p>`:`<div class="card scroll" style="padding:8px"><table class="stack"><thead><tr><th>IM8 clause</th><th>Description</th><th>Last done</th><th>Next to be done</th><th>Link to SharePoint for approvals</th><th>Mode</th><th>Status</th></tr></thead><tbody>
+  ${list.map(c=>`<tr><td><b>${esc(c.ref)}</b><br>${esc(c.title)}</td><td>${esc(c.desc)}</td><td>${fmt(c.lastDone)}</td><td>${fmt(next(c))}</td><td class="sp">${esc(c.sp)}</td><td><span class="pill">${c.mode==='auto'?'Automated':'Manual'}</span></td><td><div class="row">${dueTag(c)}${pending(c)?'<span class="pill warn">With RO</span>':''}${ap||sb||u.admin?`<button class="ghost sm" data-toggle="${c.id}">${c.status==='done'?'Set not done':'Set done'}</button>`:''}</div></td></tr>`).join('')}
+  </tbody></table></div>`}</section>`}).join('')}
   <section><h2>Approval history</h2><div class="card scroll" style="padding:8px"><table class="stack"><thead><tr><th>Date</th><th>Clause</th><th>Submitted by</th><th>Decision</th><th>By</th><th>Comment</th></tr></thead><tbody>
   ${hist.map(s=>{const c=cl(s.clauseId);return `<tr><td>${fmtT(s.decidedAt||s.at)}</td><td><b>${esc(c.ref)}</b> ${esc(c.title)}</td><td>${esc(uname(s.by))}</td><td><span class="pill ${s.state==='approved'?'ok':s.state==='rejected'?'bad':''}">${s.state==='approved'?'Approved':s.state==='rejected'?'Returned':'Withdrawn'}</span></td><td>${s.decidedBy?esc(uname(s.decidedBy)):'—'}</td><td>${esc(s.comment||'')}<button class="ghost sm" data-view="${s.id}" style="margin-left:6px">Details</button></td></tr>`}).join('')||'<tr><td colspan="6" class="empty">No decisions yet.</td></tr>'}
   </tbody></table></div></section></div>`;
@@ -315,26 +378,26 @@ function vUnit(k){
 function vReminders(){
   const r=reminders(me());
   app.innerHTML=`<div class="wrap"><h1>Reminders</h1><p class="mute">In the real version these are also emailed to you automatically.</p>
-  <section>${r.length?`<ul class="clean">${r.map(x=>`<li style="background:var(--card);border:2px solid var(--line)"><span><span class="pill ${x.t}">${x.t==='bad'?'Action needed':'Coming up'}</span> <b>${esc(x.txt)}</b><br><span class="small mute">${esc(unitName(x.unit))} · ${esc(x.sub)}</span></span><a href="#${x.unit}">Open dashboard →</a></li>`).join('')}</ul>`:'<p class="empty">You\'re all caught up.</p>'}</section></div>`;
+  <section>${r.length?`<ul class="clean">${r.map(x=>`<li style="background:var(--card);border:2px solid var(--line)"><span><span class="pill ${x.t}">${x.t==='bad'?'Action needed':'Coming up'}</span> <b>${esc(x.txt)}</b><br><span class="small mute">${unitTag(x.unit)} · ${esc(x.sub)}</span></span><a href="#${x.unit}">Open dashboard →</a></li>`).join('')}</ul>`:'<p class="empty">You\'re all caught up.</p>'}</section></div>`;
 }
 
 function vAdmin(){
   const u=me();
-  if(!u.admin){app.innerHTML=`<div class="wrap"><h1>Admin</h1><p class="mute">Only admins can open this page. Switch "Viewing as" to Aisha Tan to try it.</p></div>`;return}
-  const opts=(sel,list=S.users)=>list.map(x=>`<option value="${x.id}" ${x.id===sel?'selected':''}>${esc(x.name)}</option>`).join('');
+  if(!u.admin){app.innerHTML=`<div class="wrap"><h1>Admin</h1><p class="mute">Only admins can open this page. Log out and log in as aisha to try it.</p></div>`;return}
+  const opts=(sel,list=S.users)=>list.map(x=>`<option value="${x.id}" ${x.id===sel?'selected':''}>${esc(x.name)} (${esc(label(x))})</option>`).join('');
   app.innerHTML=`<div class="wrap"><h1>Admin</h1>
   <section><h2>Roles by department</h2><div class="card scroll" style="padding:8px"><table class="stack"><thead><tr><th>Department</th><th>Approvers</th><th>Submitters</th></tr></thead><tbody>
-  ${units().map(n=>`<tr><td><b>${esc(n.a.name)}</b><br>${esc(n.d.name)}</td>${['approver','submitter'].map(r=>`<td>${S.users.filter(x=>x.roles[n.key]===r).map(x=>`<span class="chip">${esc(x.name)}<button aria-label="Remove ${esc(x.name)}" data-unrole="${n.key}|${x.id}">×</button></span>`).join('')}
-    <select data-addrole="${n.key}|${r}" aria-label="Add ${r}" style="margin-top:6px"><option value="">+ Add ${r}</option>${opts('',S.users.filter(x=>!x.roles[n.key]))}</select></td>`).join('')}</tr>`).join('')}
+  ${units().map(n=>`<tr><td>${agTag(n.a.name)}<br><b>${esc(n.d.name)}</b></td>${['approver','submitter'].map(r=>`<td>${S.users.filter(x=>x.roles[n.key]===r).map(x=>`<span class="chip">${esc(x.name)}<button aria-label="Remove ${esc(x.name)}" data-unrole="${n.key}|${x.id}">×</button></span>`).join('')}
+    <select data-addrole="${n.key}|${r}" aria-label="Add ${r}" style="margin-top:6px"><option value="">+ Add ${r}</option>${opts('',S.users.filter(x=>!x.roles[n.key]&&!x.admin&&x.agency===n.a.id))}</select></td>`).join('')}</tr>`).join('')}
   </tbody></table></div></section>
   <section><h2>Temporary reassignment</h2><div class="card"><p class="mute" style="margin-top:0">When an approver is on leave, their approvals go to someone else until the end date.</p>
   <form id="delf" class="f2"><label>Department<select id="d_unit">${units().map(n=>`<option value="${n.key}">${esc(unitName(n.key))}</option>`).join('')}</select></label>
   <label>Approver on leave<select id="d_from">${opts('')}</select></label><label>Covering person<select id="d_to">${opts('')}</select></label>
   <label>Until<input type="date" id="d_until" value="${addM(today(),0)}"></label><div style="align-self:end"><button type="submit">Reassign</button></div></form>
-  <ul class="clean" style="margin-top:14px">${activeDels().map(d=>`<li><span><b>${esc(unitName(d.unit))}</b>: ${esc(uname(d.from))} → ${esc(uname(d.to))} until ${fmt(d.until)}</span><button class="ghost sm" data-enddel="${d.id}">End now</button></li>`).join('')||'<li class="empty">No reassignments active.</li>'}</ul></div></section>
+  <ul class="clean" style="margin-top:14px">${activeDels().map(d=>`<li><span>${unitTag(d.unit)}:${esc(uname(d.from))} → ${esc(uname(d.to))} until ${fmt(d.until)}</span><button class="ghost sm" data-enddel="${d.id}">End now</button></li>`).join('')||'<li class="empty">No reassignments active.</li>'}</ul></div></section>
   <section><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>IM8 clauses</h2><button data-editclause="">New clause</button></div>
   <div class="card scroll" style="padding:8px"><table class="stack"><thead><tr><th>Clause</th><th>Department</th><th>Mode</th><th>Frequency</th><th></th></tr></thead><tbody>
-  ${S.clauses.map(c=>`<tr><td><b>${esc(c.ref)}</b> ${esc(c.title)}</td><td>${esc(unitName(c.unit))}</td><td>${c.mode==='auto'?`Automated<br><span class="small mute">Match on ${esc(c.logic?.key)}; watch ${esc(c.logic?.cols.join(', '))}; flag over ${c.logic?.pct}%</span>`:'Manual'}</td><td>${esc(c.freq)}</td><td><div class="row"><button class="ghost sm" data-editclause="${c.id}">Edit</button><button class="ghost sm" data-delclause="${c.id}">Delete</button></div></td></tr>`).join('')}
+  ${S.clauses.map(c=>`<tr><td><b>${esc(c.ref)}</b> ${esc(c.title)}</td><td>${unitTag(c.unit)}</td><td>${c.mode==='auto'?`Automated<br><span class="small mute">Match on ${esc(c.logic?.key)}; watch ${esc(c.logic?.cols.join(', '))}; flag over ${c.logic?.pct}%</span>`:'Manual'}</td><td>${esc(c.freq)}</td><td><div class="row"><button class="ghost sm" data-editclause="${c.id}">Edit</button><button class="ghost sm" data-delclause="${c.id}">Delete</button></div></td></tr>`).join('')}
   </tbody></table></div></section>
   <section class="card"><h2>Demo data</h2><p class="mute">Put back the sample agencies, people and clauses.</p><button class="bad" id="reset">Reset demo</button></section></div>`;
 }
@@ -344,7 +407,7 @@ let draft=null;
 function mSubmit(cid){
   const c=S.clauses.find(x=>x.id===cid);draft={c,data:null,diff:null};
   open(`<div class="row" style="justify-content:space-between"><h2>${esc(c.ref)} ${esc(c.title)}</h2><button class="ghost sm" data-close>Close</button></div>
-  <p class="mute" style="margin:0">${esc(unitName(c.unit))} · ${c.mode==='auto'?'Automated':'Manual'} · goes to ${approvers(c.unit).map(x=>esc(x.name)).join(', ')||'no approver yet'}</p>
+  <p class="mute" style="margin:0">${unitTag(c.unit)} ·${c.mode==='auto'?'Automated':'Manual'} · goes to ${approvers(c.unit).map(x=>esc(x.name)).join(', ')||'no approver yet'}</p>
   ${c.guide.length?`<div><h3>How to do it</h3><ol class="steps" style="margin-top:8px">${c.guide.map(g=>`<li>${esc(g)}</li>`).join('')}</ol></div>`:''}
   <label>${c.mode==='auto'?'Raw data file (Excel or CSV)':'Attach file (optional)'}<input type="file" id="file" accept=".xlsx,.xls,.csv"></label>
   ${c.mode==='auto'?`<div class="row"><span class="small mute">No file handy?</span><button class="ghost sm" id="sample">Use a sample file</button></div>`:''}
@@ -447,13 +510,14 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target;
-  if(t.id==='who'){S.me=t.value;save();render()}
-  else if(t.dataset.addrole&&t.value){const[k,r]=t.dataset.addrole.split('|');S.users.find(x=>x.id===t.value).roles[k]=r;save();render()}
+  if(t.dataset.addrole&&t.value){const[k,r]=t.dataset.addrole.split('|');S.users.find(x=>x.id===t.value).roles[k]=r;save();render()}
 });
 document.addEventListener('submit',e=>{
   if(e.target.id!=='delf')return;e.preventDefault();
   const o={id:uid(),unit:$('#d_unit').value,from:$('#d_from').value,to:$('#d_to').value,until:$('#d_until').value};
   if(o.from===o.to){toast('Pick a different covering person');return}
+  const ua=o.unit.split('-')[0],cov=S.users.find(x=>x.id===o.to);
+  if(!cov.admin&&cov.agency!==ua){toast(`${cov.name} is not in ${agName(ua)}, so they can't cover it`);return}
   if(!o.until){toast('Pick an end date');return}
   S.dels.push(o);save();render();toast('Reassigned');
 });
@@ -462,13 +526,38 @@ const modeBtn=$('#mode');
 const setMode=d=>{document.documentElement.classList.toggle('dark',d);modeBtn.textContent=d?'Light mode':'Dark mode';modeBtn.setAttribute('aria-pressed',d)};
 setMode(document.documentElement.classList.contains('dark'));
 modeBtn.addEventListener('click',()=>{const d=!document.documentElement.classList.contains('dark');setMode(d);try{localStorage.setItem('ctp-mode',d?'dark':'light')}catch(e){}});
+function vLogin(){
+  app.innerHTML=`<div class="wrap login"><div class="card">
+    <h1>Compliance Tracking Portal</h1>
+    <p class="mute">This portal helps you manage compliance across your organisation. Track every clause you must follow, such as IM8 and other policies and standards, submit evidence, get approvals and keep a record of past reviews, all in one place.</p>
+    <h2 style="margin-top:18px">Log in</h2><p class="small mute">Pick a demo account to log in as that person.</p>
+    <ul class="clean" style="margin-top:14px">
+    ${S.users.map(x=>`<li><span><b>${esc(x.name)}</b><br>${who(x)}</span><button class="sm" data-as="${x.id}">Log in</button></li>`).join('')}
+    </ul></div>${ART}</div>`;
+}
+function vPeople(){
+  const u=me(),list=S.users.filter(x=>seesUser(u,x));
+  const scope=u.admin?'everyone in every agency':u.allDepts?`everyone in ${agName(u.agency)}`:'people who work in the same departments as you';
+  app.innerHTML=`<div class="wrap"><h1>People</h1><p class="mute">You can see ${esc(scope)}.</p>
+  <section><div class="card scroll" style="padding:8px"><table class="stack"><thead><tr><th>Name</th><th>Agency</th><th>Job title</th><th>Departments and roles</th></tr></thead><tbody>
+  ${list.map(x=>`<tr><td><b>${esc(x.name)}</b>${x.id===u.id?' <span class="pill pri">You</span>':''}</td><td>${agTag(x.admin?'All agencies':agName(x.agency))}</td><td>${rlTag(x.title)}</td><td>${unitsOf(x).map(k=>`${esc(unitOf(k).d.name)}: ${rlTag(x.roles[k]||'acting approver')}`).join(' ')||(x.admin?'Manages roles and clauses':x.allDepts?'Oversees all departments':'')}</td></tr>`).join('')}
+  </tbody></table></div></section></div>`;
+}
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-as]');
+  if(f){const x=S.users.find(v=>v.id===f.dataset.as);setSession(x.id);location.hash='home';render();toast(`Welcome, ${x.name.split(' ')[0]}`)}
+  if(e.target.id==='logout'){close();setSession(null);render();toast('You have logged out')}
+});
 function render(){
   const u=me();
-  $('#who').innerHTML=S.users.map(x=>`<option value="${x.id}" ${x.id===u.id?'selected':''}>${esc(x.name)}${x.admin?' (admin)':''}</option>`).join('');
+  $('#navIn').style.display=$('#userBox').style.display=u?'':'none';
+  if(!u){vLogin();return}
+  $('#whoami').innerHTML=`<b>${esc(u.name)}</b>${who(u)}`;
   const n=reminders(u).length;$('#bell').innerHTML=`Reminders${n?` <span class="badge">${n}</span>`:''}`;
   $('#adminLink').style.display=u.admin?'':'none';
   const h=location.hash.slice(1);
-  if(h==='admin')vAdmin();else if(h==='reminders')vReminders();else if(unitOf(h))vUnit(h);else vHome();
+  if(h==='admin')vAdmin();else if(h==='reminders')vReminders();else if(h==='people')vPeople();else if(unitOf(h)&&seesUnit(u,h))vUnit(h);
+  else if(unitOf(h))app.innerHTML=`<div class="wrap"><h1>No access</h1><p class="mute">This is the ${unitTag(h)} dashboard. You can only open dashboards for the departments you work in.</p><p><a href="#home">Back to main menu</a></p></div>`;else vHome();
 }
 window.addEventListener('hashchange',()=>{close();render();scrollTo(0,0)});
 render();
