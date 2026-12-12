@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compliance Tracking Portal</title>
+<meta name="claude:search" content="Compliance Tracking Portal (CTP) is a clickable prototype for tracking compliance clauses per agency and department. Submitters upload raw data, the app compares it with the last approved data and highlights changes, and approvers approve or reject inside the app. Admins assign roles, reassign approvers on leave and create automated or manual clauses. Cute cartoon style on a pale background with strong indigo text, like a friendly GRC or audit tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap">
+<style>
+:root{color-scheme:light;
+--bg:light-dark(#fff4f0,#17142e);--card:light-dark(#ffffff,#221e40);--soft:light-dark(#fde7e1,#2c2752);
+--ink:light-dark(#1d1846,#f4f1ff);--mute:light-dark(#5b5585,#b9b3e0);--line:light-dark(#efd9d2,#3a3466);
+--pri:light-dark(#3b2fc9,#a99dff);--on:light-dark(#ffffff,#17142e);--acc:light-dark(#ff5f4a,#ff8a78);
+--ok:light-dark(#0b8f74,#5fd8b8);--okb:light-dark(#dcf6ee,#143a34);--warn:light-dark(#b86e00,#ffc25c);--warnb:light-dark(#fff1d2,#3d3016);
+--bad:light-dark(#d4304a,#ff7d90);--badb:light-dark(#ffe1e6,#45202b)}
+:root.dark{color-scheme:dark}
+#mode{background:rgb(255 255 255/.14);color:var(--on);font-size:15px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg) no-repeat right -60px bottom -40px/min(520px,70vw) fixed;color:var(--ink);font:16px/1.55 Nunito,"Segoe UI",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:900}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(22px,3vw,28px)}h3{font-size:18px}
+a{color:var(--pri)}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:8px 16px;font-weight:800;background:var(--pri);color:var(--on)}
+button.ghost{background:var(--soft);color:var(--ink)}
+button.bad{background:var(--bad);color:#fff}
+button.ok{background:var(--ok);color:var(--on)}
+button.sm{min-height:36px;padding:4px 12px;font-size:14px;border-radius:10px}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select,input,textarea{background:var(--card);border:2px solid var(--line);border-radius:12px;min-height:44px;padding:8px 12px;width:100%}
+textarea{min-height:90px}
+label{font-weight:800;display:grid;gap:4px;font-size:15px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--pri);color:var(--on);position:sticky;top:0;z-index:5}
+header .wrap{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px max(4vw,16px)}
+header a{color:var(--on);text-decoration:none;font-weight:900;font-size:20px;display:flex;gap:8px;align-items:center}
+header nav{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;align-items:center}
+header nav a{font-size:15px;font-weight:800;padding:8px 12px;border-radius:12px;background:rgb(255 255 255/.14)}
+header select{width:auto;background:var(--on);color:var(--pri);border:0;font-weight:800}
+.badge{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--acc);color:#fff;font-size:13px;padding:0 6px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(16px,2.4vw,24px)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero p{font-size:18px;color:var(--mute);max-width:34em}
+.hero svg{width:100%;height:auto;max-height:420px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero svg{max-height:260px}}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 16px}
+.stat b{display:block;font-size:30px;line-height:1.1}
+.stat.hot b{color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
+.tile{display:grid;gap:6px;text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;transition:transform .15s}
+.tile:hover{transform:translateY(-3px);border-color:var(--pri)}
+.tile .role{font-size:14px;font-weight:800;color:var(--pri)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;background:var(--soft);white-space:nowrap}
+.pill.ok{background:var(--okb);color:var(--ok)}.pill.warn{background:var(--warnb);color:var(--warn)}.pill.bad{background:var(--badb);color:var(--bad)}.pill.pri{background:var(--pri);color:var(--on)}
+.mute{color:var(--mute)}.small{font-size:14px}
+section{margin-top:22px}
+section>h2,section>.row>h2{margin-bottom:12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-size:14px;color:var(--mute);font-weight:800;padding:8px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{min-width:130px}
+td.sp{font-size:13px;color:var(--mute);overflow-wrap:anywhere;max-width:220px}
+tr.add td{background:var(--okb)}tr.del td{background:var(--badb);text-decoration:line-through}td.chg{background:var(--warnb);font-weight:800}
+.todo{border-color:var(--pri);border-width:3px}
+.todo li{margin:6px 0}
+ul.clean{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ul.clean li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--bg);border-radius:14px;padding:10px 14px}
+.empty{color:var(--mute);font-weight:700}
+.chip{display:inline-flex;gap:4px;align-items:center;background:var(--soft);border-radius:999px;padding:2px 4px 2px 10px;font-size:14px;font-weight:700;margin:2px}
+.chip button{min-height:28px;padding:0 8px;background:none;color:var(--bad);font-size:16px}
+#modal{position:fixed;inset:0;background:rgb(23 20 46/.55);display:none;place-items:start center;overflow-y:auto;padding:24px 12px;z-index:20}
+#modal.on{display:grid}
+#modal .card{width:min(940px,100%);display:grid;gap:14px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.steps li{counter-increment:s;display:flex;gap:10px}
+.steps li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--pri);color:var(--on);display:grid;place-items:center;font-weight:900;font-size:14px}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.note{background:var(--warnb);color:var(--ink);border-radius:14px;padding:10px 14px;font-size:15px}
+.lock{background:var(--soft);border-radius:14px;padding:10px 14px;font-weight:700}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-weight:800;z-index:30;display:none}
+footer{padding:28px max(4vw,16px);color:var(--mute);font-size:14px;text-align:center}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:2px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;max-width:none}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:800;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}}
+</style>
+<script>try{if(localStorage.getItem('ctp-mode')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+  <a href="#home"><span aria-hidden="true">✓</span> CTP</a>
+  <nav>
+    <a href="#home">Main menu</a>
+    <a href="#reminders" id="bell">Reminders</a>
+    <a href="#admin" id="adminLink">Admin</a>
+    <button id="mode" type="button" aria-pressed="false">Dark mode</button>
+    <label class="row" style="color:var(--on);font-size:14px">Viewing as <select id="who" aria-label="Viewing as"></select></label>
+  </nav>
+</div></header>
+<main id="app" class="band"><div class="wrap"><h1>Compliance Tracking Portal</h1><p>Loading…</p></div></main>
+<footer>Prototype: sample agencies, people and clauses. Data is saved only in this browser. Emails, sign-in and shared storage come with the real version.</footer>
+<div id="modal" role="dialog" aria-modal="true"><div class="card" id="sheet"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+{
+const KEY='ctp-demo-v2';
+const ART=`<svg viewBox="0 0 520 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cartoon clipboard with ticks, a shield and a magnifying glass">
+<g stroke="#1d1846" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="260" cy="392" rx="210" ry="18" fill="#f6cfc4" stroke="none"/>
+<circle cx="92" cy="92" r="58" fill="#ffe7a8" stroke="none"/>
+<path d="M58 300c-30-40 0-90 40-80 10-40 70-40 80 0" fill="#fff" stroke="none" opacity=".8"/>
+<rect x="150" y="70" width="210" height="300" rx="26" fill="#c9c2ff"/>
+<rect x="168" y="96" width="174" height="256" rx="14" fill="#fff"/>
+<rect x="212" y="56" width="86" height="40" rx="14" fill="#ff8a78"/>
+<circle cx="255" cy="70" r="7" fill="#fff"/>
+<g fill="#fff"><rect x="190" y="130" width="26" height="26" rx="7"/><rect x="190" y="186" width="26" height="26" rx="7"/><rect x="190" y="242" width="26" height="26" rx="7"/></g>
+<path d="M195 143l6 7 12-15M195 199l6 7 12-15" stroke="#0b8f74" stroke-width="5" fill="none"/>
+<path d="M230 143h86M230 199h70M230 255h80" stroke="#c9c2ff" stroke-width="8"/>
+<circle cx="230" cy="312" r="5" fill="#1d1846"/><circle cx="282" cy="312" r="5" fill="#1d1846"/>
+<path d="M240 326q16 14 32 0" fill="none"/>
+<ellipse cx="218" cy="322" rx="9" ry="5" fill="#ffb3a6" stroke="none"/><ellipse cx="294" cy="322" rx="9" ry="5" fill="#ffb3a6" stroke="none"/>
+<path d="M410 170c30 10 52 8 70-6 0 70-20 112-70 138-50-26-70-68-70-138 18 14 40 16 70 6z" fill="#8fe3c8"/>
+<path d="M386 236l18 20 34-40" stroke="#1d1846" stroke-width="7" fill="none"/>
+<circle cx="110" cy="250" r="44" fill="#e9fbff"/>
+<path d="M141 281l42 42" stroke-width="14"/>
+<path d="M96 236q10-10 24-6" fill="none" stroke="#fff" stroke-width="6"/>
+<path d="M430 70l6 16 16 6-16 6-6 16-6-16-16-6 16-6zM60 160l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#ffd166"/>
+</g></svg>`;
+document.body.style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(ART.replace('<svg ','<svg opacity=".09" '))}")`;
+
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>ymd(new Date());
+const addM=(s,n)=>{const d=pd(s);d.setMonth(d.getMonth()+n);return ymd(d)};
+const days=s=>Math.round((pd(s)-pd(today()))/864e5);
+const fmt=s=>s?pd(s).toLocaleDateString('en-SG',{day:'numeric',month:'short',year:'numeric'}):'—';
+const fmtT=t=>new Date(t).toLocaleString('en-SG',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const FREQ={monthly:1,quarterly:3,'half-yearly':6,yearly:12};
+
+/* ---------- sample data ---------- */
+function seed(){
+  const t=today();
+  const users=[
+    {id:'u1',name:'Aisha Tan',admin:true,roles:{}},
+    {id:'u2',name:'Ben Lim',roles:{'alpha-it':'submitter','bravo-fin':'submitter'}},
+    {id:'u3',name:'Chloe Ng',roles:{'alpha-it':'approver','alpha-fin':'approver'}},
+    {id:'u4',name:'Daniel Ho',roles:{'alpha-fin':'submitter','bravo-it':'submitter'}},
+    {id:'u5',name:'Farah Ali',roles:{'bravo-it':'approver','bravo-fin':'approver','alpha-hr':'approver'}},
+    {id:'u6',name:'Gopal Raj',roles:{'alpha-hr':'submitter'}}];
+  const accCols=['User ID','Name','Role','Status','Last login'];
+  const accRows=[['S1021','Alan Koh','Admin','Active','2026-11-28'],['S1022','Bella Chua','User','Active','2026-12-01'],['S1031','Chen Wei','User','Active','2026-11-30'],['S1040','Devi Nair','Approver','Active','2026-11-25'],['S1044','Edwin Yeo','User','Disabled','2026-08-02'],['S1052','Fiona Lee','User','Active','2026-12-02'],['S1060','Grace Ong','Admin','Active','2026-11-29'],['S1063','Hafiz Rahman','User','Active','2026-11-27']];
+  const venCols=['Vendor ID','Vendor','Bank','Account (last 4)'];
+  const venRows=[['V-201','Bright Office Supplies','DBS','4471'],['V-214','CleanPro Services','OCBC','0932'],['V-230','NetSecure Pte Ltd','UOB','5518'],['V-245','Print Hub','DBS','2290'],['V-251','Swift Couriers','Maybank','7764']];
+  const privRows=[['P-01','root-db01','DB admin','Active','2026-11-20'],['P-02','svc-backup','Service','Active','2026-12-01'],['P-03','adm-firewall','Network admin','Active','2026-11-15'],['P-04','adm-ad','Directory admin','Active','2026-11-30']];
+  const C=(o)=>Object.assign({id:uid(),status:'not done',guide:[],logic:null,baseline:null},o);
+  const clauses=[
+    C({unit:'alpha-it',ref:'AC-1',title:'User access review',desc:'Review all system user accounts and roles; remove leavers and excess rights.',mode:'auto',freq:'quarterly',lastDone:addM(t,-3),sp:'SharePoint > ICT Compliance > Access Reviews > 2026',guide:['Export the user list from the system admin console as Excel or CSV.','Upload it here. CTP compares it with the last approved list.','Check the highlighted changes and add a note for your RO.','Send to RO.'],logic:{key:'User ID',cols:['Role','Status'],pct:10},baseline:{name:'users_sep.xlsx',cols:accCols,rows:accRows}}),
+    C({unit:'alpha-it',ref:'LG-2',title:'Security log review',desc:'Confirm security logs were reviewed and anomalies followed up.',mode:'manual',freq:'monthly',lastDone:addM(t,-1),status:'done',sp:'SharePoint > ICT Compliance > Log Reviews',guide:['Attach the monthly log review sheet.','Write a short summary of anything unusual.','Send to RO.']}),
+    C({unit:'alpha-it',ref:'BK-1',title:'Backup restore test',desc:'Restore a sample backup and record the result.',mode:'manual',freq:'half-yearly',lastDone:addM(t,-5),status:'done',sp:'SharePoint > ICT Compliance > DR & Backup',guide:['Attach the restore test record.','State which system was restored and how long it took.']}),
+    C({unit:'alpha-it',ref:'PT-3',title:'Patch status report',desc:'Servers and endpoints patched within the required window.',mode:'manual',freq:'monthly',lastDone:addM(t,-2),sp:'SharePoint > ICT Compliance > Patching',guide:['Attach the patch compliance export.','List any machines still unpatched and why.']}),
+    C({unit:'alpha-fin',ref:'FN-4',title:'Vendor bank details changes',desc:'Verify every change to vendor bank accounts was authorised.',mode:'auto',freq:'monthly',lastDone:addM(t,-1),sp:'SharePoint > Finance > Vendor Master',guide:['Export the vendor master list.','Upload it; CTP lists new, removed and changed bank details.','Send to RO.'],logic:{key:'Vendor ID',cols:['Bank','Account (last 4)'],pct:20},baseline:{name:'vendors_oct.xlsx',cols:venCols,rows:venRows}}),
+    C({unit:'alpha-fin',ref:'FN-7',title:'Petty cash count',desc:'Surprise count of petty cash with a witness.',mode:'manual',freq:'quarterly',lastDone:addM(t,-2),status:'done',sp:'SharePoint > Finance > Petty Cash'}),
+    C({unit:'alpha-hr',ref:'HR-2',title:'Leavers account removal',desc:'Every leaver\'s accounts removed within 7 days of last day.',mode:'manual',freq:'monthly',lastDone:addM(t,-1),sp:'SharePoint > HR > Offboarding'}),
+    C({unit:'bravo-it',ref:'AC-4',title:'Privileged account review',desc:'Review admin and service accounts and their owners.',mode:'auto',freq:'quarterly',lastDone:addM(t,-2),status:'done',sp:'SharePoint > Bravo ICT > Privileged Access',logic:{key:'ID',cols:['Role','Status'],pct:10},baseline:{name:'priv_q3.xlsx',cols:['ID','Account','Role','Status','Last login'],rows:privRows}}),
+    C({unit:'bravo-fin',ref:'FN-1',title:'Bank reconciliation sign-off',desc:'Monthly bank reconciliations prepared and reviewed.',mode:'manual',freq:'monthly',lastDone:addM(t,-1),sp:'SharePoint > Bravo Finance > Reconciliations'})];
+  const ac=clauses[0];
+  const cur=mutate(ac.baseline);
+  const subs=[
+    {id:uid(),clauseId:ac.id,by:'u2',at:Date.now()-864e5,state:'submitted',file:'users_dec.xlsx',cols:cur.cols,rows:cur.rows,note:'One new joiner, one leaver removed, and Bella moved to Approver after her promotion.',diff:diff(ac.baseline,cur,ac.logic)},
+    {id:uid(),clauseId:clauses[1].id,by:'u2',at:Date.now()-20*864e5,state:'approved',file:'logreview_nov.xlsx',note:'No anomalies this month.',decidedBy:'u3',decidedAt:Date.now()-19*864e5,comment:'Noted, thanks.'},
+    {id:uid(),clauseId:clauses[2].id,by:'u2',at:Date.now()-150*864e5,state:'approved',file:'restore_test.pdf',note:'Restored finance DB in 42 minutes.',decidedBy:'u3',decidedAt:Date.now()-149*864e5,comment:''},
+    {id:uid(),clauseId:clauses[3].id,by:'u2',at:Date.now()-40*864e5,state:'rejected',file:'patch_oct.xlsx',note:'3 servers pending.',decidedBy:'u3',decidedAt:Date.now()-39*864e5,comment:'Please add the planned patch dates for the 3 servers.'},
+    {id:uid(),clauseId:clauses[5].id,by:'u4',at:Date.now()-60*864e5,state:'approved',file:'',note:'Count matched the book balance.',decidedBy:'u3',decidedAt:Date.now()-59*864e5,comment:''}];
+  return {v:2,agencies:[{id:'alpha',name:'Agency-Alpha'},{id:'bravo',name:'Agency-Bravo'}],depts:[{id:'it',name:'IT'},{id:'fin',name:'Finance'},{id:'hr',name:'HR'}],users,clauses,subs,dels:[{id:uid(),unit:'bravo-it',from:'u5',to:'u3',until:ymd(new Date(Date.now()+10*864e5))}],me:'u2'};
+}
+function mutate(b){
+  const rows=b.rows.map(r=>r.slice());
+  rows.splice(4,1);
+  if(rows[1])rows[1][2]=rows[1][2]==='Approver'?'User':'Approver';
+  const n=rows[0].slice();n[0]=n[0].replace(/\d+$/,m=>String(+m+90));n[1]='New Joiner';rows.push(n);
+  return {cols:b.cols.slice(),rows};
+}
+
+/* ---------- data compare ---------- */
+function diff(prev,cur,lg){
+  const out={added:[],removed:[],changed:[],flags:[]};
+  if(!prev||!lg){out.flags.push('No earlier approved data, so this upload becomes the starting point.');return out}
+  const ki=cur.cols.indexOf(lg.key),pk=prev.cols.indexOf(lg.key);
+  if(ki<0){out.flags.push(`The file has no "${lg.key}" column, so rows could not be matched.`);return out}
+  const pm=new Map(prev.rows.map(r=>[String(r[pk]),r])),cm=new Map(cur.rows.map(r=>[String(r[ki]),r]));
+  for(const[k,r]of cm){const p=pm.get(k);if(!p){out.added.push(k);continue}
+    for(const c of lg.cols){const a=prev.cols.indexOf(c),b=cur.cols.indexOf(c);if(a<0||b<0)continue;if(String(p[a])!==String(r[b]))out.changed.push({key:k,col:c,from:p[a],to:r[b]})}}
+  for(const k of pm.keys())if(!cm.has(k))out.removed.push(k);
+  const pc=prev.rows.length?Math.round((cur.rows.length-prev.rows.length)/prev.rows.length*100):0;
+  out.pct=pc;
+  if(Math.abs(pc)>lg.pct)out.flags.push(`Row count changed by ${pc}% (limit ${lg.pct}%).`);
+  for(const c of out.changed)out.flags.push(`${c.key}: ${c.col} changed from "${c.from}" to "${c.to}".`);
+  if(out.added.length)out.flags.push(`New: ${out.added.join(', ')}.`);
+  if(out.removed.length)out.flags.push(`Removed: ${out.removed.join(', ')}.`);
+  if(!out.flags.length)out.flags.push('No differences from the last approved data.');
+  return out;
+}
+
+/* ---------- state ---------- */
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||S.v!==2)S=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const me=()=>S.users.find(u=>u.id===S.me)||S.users[0];
+const uname=id=>S.users.find(u=>u.id===id)?.name||'Unknown';
+const units=()=>S.agencies.flatMap(a=>S.depts.map(d=>({key:`${a.id}-${d.id}`,a,d})));
+const unitOf=k=>units().find(u=>u.key===k);
+const unitName=k=>{const u=unitOf(k);return u?`${u.a.name} · ${u.d.name}`:k};
+const activeDels=()=>S.dels.filter(d=>d.until>=today());
+const canApprove=(u,k)=>u.roles[k]==='approver'||activeDels().some(d=>d.unit===k&&d.to===u.id);
+const isSub=(u,k)=>u.roles[k]==='submitter';
+const approvers=k=>S.users.filter(u=>canApprove(u,k));
+const pending=c=>S.subs.find(s=>s.clauseId===c.id&&s.state==='submitted');
+const lastSub=c=>S.subs.filter(s=>s.clauseId===c.id).sort((a,b)=>b.at-a.at)[0];
+const next=c=>c.lastDone?addM(c.lastDone,FREQ[c.freq]):today();
+function dueTag(c){
+  if(c.status==='done')return '<span class="pill ok">Done</span>';
+  const n=days(next(c));
+  if(n<0)return `<span class="pill bad">Overdue ${-n}d</span>`;
+  if(n<=14)return `<span class="pill warn">${n?`Due in ${n}d`:'Due today'}</span>`;
+  return '<span class="pill">Not done</span>';
+}
+const toSubmit=u=>S.clauses.filter(c=>isSub(u,c.unit)&&c.status!=='done'&&!pending(c));
+const toApprove=u=>S.subs.filter(s=>s.state==='submitted'&&canApprove(u,S.clauses.find(c=>c.id===s.clauseId)?.unit));
+function reminders(u){
+  const r=[];
+  for(const s of toApprove(u)){const c=S.clauses.find(x=>x.id===s.clauseId);r.push({t:'bad',txt:`Waiting for your approval: ${c.ref} ${c.title}`,unit:c.unit,sub:`From ${uname(s.by)}, ${fmtT(s.at)}`})}
+  for(const c of toSubmit(u)){const n=days(next(c));const ls=lastSub(c);
+    if(ls&&ls.state==='rejected')r.push({t:'bad',txt:`Returned to you: ${c.ref} ${c.title}`,unit:c.unit,sub:`RO comment: ${ls.comment||'none'}`});
+    else if(n<=14)r.push({t:n<0?'bad':'warn',txt:`${n<0?'Overdue':'Due soon'}: ${c.ref} ${c.title}`,unit:c.unit,sub:`Next due ${fmt(next(c))}`})}
+  return r;
+}
+
+/* ---------- ui helpers ---------- */
+const $=s=>document.querySelector(s);
+const app=$('#app'),modal=$('#modal'),sheet=$('#sheet');
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2600)}
+function open(html){sheet.innerHTML=html;modal.classList.add('on');sheet.querySelector('input,textarea,select,button')?.focus()}
+function close(){modal.classList.remove('on');sheet.innerHTML='';draft=null}
+modal.addEventListener('click',e=>{if(e.target===modal)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('on'))close()});
+
+function dataTable(d,df){
+  if(!d||!d.cols)return '';
+  const ki=df&&d.lg?d.cols.indexOf(d.lg.key):-1;
+  const chg=new Map();(df?.changed||[]).forEach(c=>chg.set(c.key+'|'+c.col,c.from));
+  const rows=d.rows.slice(0,60).map(r=>{const k=String(r[ki]);const cls=df&&df.added.includes(k)?'add':'';
+    return `<tr class="${cls}">${r.map((v,i)=>{const f=chg.get(k+'|'+d.cols[i]);return f!==undefined?`<td class="chg" title="Was ${esc(f)}">${esc(v)} <span class="small mute">(was ${esc(f)})</span></td>`:`<td>${esc(v)}</td>`}).join('')}</tr>`}).join('');
+  const del=(df?.removed||[]).map(k=>{const p=d.prev?.rows.find(r=>String(r[d.prev.cols.indexOf(d.lg.key)])===k);return p?`<tr class="del">${p.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`:''}).join('');
+  return `<div class="scroll"><table class="stack"><thead><tr>${d.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}${del}</tbody></table></div>${d.rows.length>60?`<p class="small mute">Showing 60 of ${d.rows.length} rows.</p>`:''}`;
+}
+function diffBox(df){
+  if(!df)return '';
+  return `<div class="row"><span class="pill ok">${df.added.length} new</span><span class="pill bad">${df.removed.length} removed</span><span class="pill warn">${df.changed.length} changed</span>${df.pct!==undefined?`<span class="pill">Rows ${df.pct>=0?'+':''}${df.pct}%</span>`:''}</div>
+  <div><h3>Key points</h3><ul>${df.flags.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>`;
+}
+
+/* ---------- views ---------- */
+function vHome(){
+  const u=me(),ts=toSubmit(u).length,ta=toApprove(u).length,rm=reminders(u).length;
+  const all=S.clauses.length,done=S.clauses.filter(c=>c.status==='done').length,over=S.clauses.filter(c=>c.status!=='done'&&days(next(c))<0).length;
+  app.innerHTML=`<div class="wrap">
+  <div class="hero"><div><h1>Compliance Tracking Portal</h1>
+    <p>This portal helps you manage compliance across your organisation: track every IM8 clause, submit evidence, get approvals and keep a record of past reviews, all in one place.</p>
+    <p class="small">Hi ${esc(u.name.split(' ')[0])}, here's your summary. Pick an agency and department below to see the details.</p>
+    <div class="stats"><div class="stat ${ts?'hot':''}"><b>${ts}</b>to submit</div><div class="stat ${ta?'hot':''}"><b>${ta}</b>to approve</div><div class="stat"><b>${done}/${all}</b>clauses done</div><div class="stat ${over?'hot':''}"><b>${over}</b>overdue</div></div>
+    ${rm?`<p style="margin-top:14px"><a href="#reminders">You have ${rm} reminder${rm>1?'s':''} →</a></p>`:''}
+  </div>${ART}</div>
+  ${S.agencies.map(a=>`<section><h2>${esc(a.name)}</h2><div class="grid">${S.depts.map(d=>{const k=`${a.id}-${d.id}`,cs=S.clauses.filter(c=>c.unit===k);
+    const role=u.roles[k]||(canApprove(u,k)?'acting approver':u.admin?'admin':'');
+    const pend=S.subs.filter(s=>s.state==='submitted'&&cs.some(c=>c.id===s.clauseId)).length,ov=cs.filter(c=>c.status!=='done'&&days(next(c))<0).length;
+    return `<a class="tile" href="#${k}"><h3>${esc(d.name)} dashboard</h3><span class="mute small">${cs.length} clause${cs.length===1?'':'s'}</span><div class="row">${pend?`<span class="pill warn">${pend} awaiting approval</span>`:''}${ov?`<span class="pill bad">${ov} overdue</span>`:''}${!pend&&!ov?'<span class="pill ok">All on track</span>':''}</div>${role?`<span class="role">Your role: ${esc(role)}</span>`:''}</a>`}).join('')}</div></section>`).join('')}
+  </div>`;
+}
+
+function vUnit(k){
+  const un=unitOf(k),u=me(),cs=S.clauses.filter(c=>c.unit===k);
+  const ap=canApprove(u,k),sb=isSub(u,k);
+  const del=activeDels().find(d=>d.unit===k);
+  const tA=S.subs.filter(s=>s.state==='submitted'&&cs.some(c=>c.id===s.clauseId));
+  const tS=cs.filter(c=>c.status!=='done'&&!pending(c));
+  const mine=S.subs.filter(s=>s.state==='submitted'&&s.by===u.id&&cs.some(c=>c.id===s.clauseId));
+  const hist=S.subs.filter(s=>s.state!=='submitted'&&cs.some(c=>c.id===s.clauseId)).sort((a,b)=>(b.decidedAt||b.at)-(a.decidedAt||a.at));
+  const cl=id=>S.clauses.find(c=>c.id===id);
+  app.innerHTML=`<div class="wrap">
+  <p class="small"><a href="#home">Main menu</a> › ${esc(un.a.name)}</p>
+  <div class="row" style="justify-content:space-between"><h1>${esc(un.d.name)} dashboard</h1><span class="pill pri">${ap?(u.roles[k]==='approver'?'You approve here':'Acting approver'):sb?'You submit here':u.admin?'Admin view':'View only'}</span></div>
+  <p class="mute">Approver: ${approvers(k).map(x=>esc(x.name)).join(', ')||'not assigned'}${del?` · ${esc(uname(del.from))} is away until ${fmt(del.until)}, ${esc(uname(del.to))} is covering`:''}</p>
+  ${ap?`<section class="card todo"><h2>Things to approve</h2>${tA.length?`<ul class="clean">${tA.map(s=>{const c=cl(s.clauseId);return `<li><span><b>${esc(c.ref)} ${esc(c.title)}</b><br><span class="small mute">From ${esc(uname(s.by))}, ${fmtT(s.at)}${s.diff?` · ${s.diff.added.length+s.diff.removed.length+s.diff.changed.length} changes highlighted`:''}</span></span><button data-review="${s.id}">Review</button></li>`}).join('')}</ul>`:'<p class="empty">Nothing waiting for you.</p>'}</section>`:''}
+  ${sb?`<section class="card todo"><h2>Things to submit</h2>${tS.length?`<ul class="clean">${tS.map(c=>{const ls=lastSub(c);return `<li><span><b>${esc(c.ref)} ${esc(c.title)}</b> ${dueTag(c)}<br><span class="small mute">${c.mode==='auto'?'Automated: upload raw data, CTP does the compare':'Manual: attach the file and write to your RO'}${ls&&ls.state==='rejected'?` · Returned: ${esc(ls.comment)}`:''}</span></span><button data-submit="${c.id}">Start</button></li>`}).join('')}</ul>`:'<p class="empty">Nothing to submit right now.</p>'}
+    ${mine.length?`<h3 style="margin-top:16px">Sent and waiting</h3><ul class="clean" style="margin-top:8px">${mine.map(s=>{const c=cl(s.clauseId);return `<li><span><b>${esc(c.ref)} ${esc(c.title)}</b><br><span class="small mute">Sent ${fmtT(s.at)}. Locked: withdraw it to make changes.</span></span><span class="row"><button class="ghost sm" data-view="${s.id}">View</button><button class="bad sm" data-withdraw="${s.id}">Withdraw</button></span></li>`}).join('')}</ul>`:''}</section>`:''}
+  <section><h2>IM8 clauses</h2><div class="card scroll" style="padding:8px"><table class="stack"><thead><tr><th>IM8 clause</th><th>Description</th><th>Last done</th><th>Next to be done</th><th>Link to SharePoint for approvals</th><th>Mode</th><th>Status</th></tr></thead><tbody>
+  ${cs.map(c=>`<tr><td><b>${esc(c.ref)}</b><br>${esc(c.title)}</td><td>${esc(c.desc)}</td><td>${fmt(c.lastDone)}</td><td>${fmt(next(c))}</td><td class="sp">${esc(c.sp)}</td><td><span class="pill">${c.mode==='auto'?'Automated':'Manual'}</span></td><td><div class="row">${dueTag(c)}${pending(c)?'<span class="pill warn">With RO</span>':''}${ap||sb||u.admin?`<button class="ghost sm" data-toggle="${c.id}">${c.status==='done'?'Set not done':'Set done'}</button>`:''}</div></td></tr>`).join('')||'<tr><td colspan="7" class="empty">No clauses yet. An admin can add them.</td></tr>'}
+  </tbody></table></div></section>
+  <section><h2>Approval history</h2><div class="card scroll" style="padding:8px"><table class="stack"><thead><tr><th>Date</th><th>Clause</th><th>Submitted by</th><th>Decision</th><th>By</th><th>Comment</th></tr></thead><tbody>
+  ${hist.map(s=>{const c=cl(s.clauseId);return `<tr><td>${fmtT(s.decidedAt||s.at)}</td><td><b>${esc(c.ref)}</b> ${esc(c.title)}</td><td>${esc(uname(s.by))}</td><td><span class="pill ${s.state==='approved'?'ok':s.state==='rejected'?'bad':''}">${s.state==='approved'?'Approved':s.state==='rejected'?'Returned':'Withdrawn'}</span></td><td>${s.decidedBy?esc(uname(s.decidedBy)):'—'}</td><td>${esc(s.comment||'')}<button class="ghost sm" data-view="${s.id}" style="margin-left:6px">Details</button></td></tr>`}).join('')||'<tr><td colspan="6" class="empty">No decisions yet.</td></tr>'}
+  </tbody></table></div></section></div>`;
+}
+
+function vReminders(){
+  const r=reminders(me());
+  app.innerHTML=`<div class="wrap"><h1>Reminders</h1><p class="mute">In the real version these are also emailed to you automatically.</p>
+  <section>${r.length?`<ul class="clean">${r.map(x=>`<li style="background:var(--card);border:2px solid var(--line)"><span><span class="pill ${x.t}">${x.t==='bad'?'Action needed':'Coming up'}</span> <b>${esc(x.txt)}</b><br><span class="small mute">${esc(unitName(x.unit))} · ${esc(x.sub)}</span></span><a href="#${x.unit}">Open dashboard →</a></li>`).join('')}</ul>`:'<p class="empty">You\'re all caught up.</p>'}</section></div>`;
+}
+
+function vAdmin(){
+  const u=me();
+  if(!u.admin){app.innerHTML=`<div class="wrap"><h1>Admin</h1><p class="mute">Only admins can open this page. Switch "Viewing as" to Aisha Tan to try it.</p></div>`;return}
+  const opts=(sel,list=S.users)=>list.map(x=>`<option value="${x.id}" ${x.id===sel?'selected':''}>${esc(x.name)}</option>`).join('');
+  app.innerHTML=`<div class="wrap"><h1>Admin</h1>
+  <section><h2>Roles by department</h2><div class="card scroll" style="padding:8px"><table class="stack"><thead><tr><th>Department</th><th>Approvers</th><th>Submitters</th></tr></thead><tbody>
+  ${units().map(n=>`<tr><td><b>${esc(n.a.name)}</b><br>${esc(n.d.name)}</td>${['approver','submitter'].map(r=>`<td>${S.users.filter(x=>x.roles[n.key]===r).map(x=>`<span class="chip">${esc(x.name)}<button aria-label="Remove ${esc(x.name)}" data-unrole="${n.key}|${x.id}">×</button></span>`).join('')}
+    <select data-addrole="${n.key}|${r}" aria-label="Add ${r}" style="margin-top:6px"><option value="">+ Add ${r}</option>${opts('',S.users.filter(x=>!x.roles[n.key]))}</select></td>`).join('')}</tr>`).join('')}
+  </tbody></table></div></section>
+  <section><h2>Temporary reassignment</h2><div class="card"><p class="mute" style="margin-top:0">When an approver is on leave, their approvals go to someone else until the end date.</p>
+  <form id="delf" class="f2"><label>Department<select id="d_unit">${units().map(n=>`<option value="${n.key}">${esc(unitName(n.key))}</option>`).join('')}</select></label>
+  <label>Approver on leave<select id="d_from">${opts('')}</select></label><label>Covering person<select id="d_to">${opts('')}</select></label>
+  <label>Until<input type="date" id="d_until" value="${addM(today(),0)}"></label><div style="align-self:end"><button type="submit">Reassign</button></div></form>
+  <ul class="clean" style="margin-top:14px">${activeDels().map(d=>`<li><span><b>${esc(unitName(d.unit))}</b>: ${esc(uname(d.from))} → ${esc(uname(d.to))} until ${fmt(d.until)}</span><button class="ghost sm" data-enddel="${d.id}">End now</button></li>`).join('')||'<li class="empty">No reassignments active.</li>'}</ul></div></section>
+  <section><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>IM8 clauses</h2><button data-editclause="">New clause</button></div>
+  <div class="card scroll" style="padding:8px"><table class="stack"><thead><tr><th>Clause</th><th>Department</th><th>Mode</th><th>Frequency</th><th></th></tr></thead><tbody>
+  ${S.clauses.map(c=>`<tr><td><b>${esc(c.ref)}</b> ${esc(c.title)}</td><td>${esc(unitName(c.unit))}</td><td>${c.mode==='auto'?`Automated<br><span class="small mute">Match on ${esc(c.logic?.key)}; watch ${esc(c.logic?.cols.join(', '))}; flag over ${c.logic?.pct}%</span>`:'Manual'}</td><td>${esc(c.freq)}</td><td><div class="row"><button class="ghost sm" data-editclause="${c.id}">Edit</button><button class="ghost sm" data-delclause="${c.id}">Delete</button></div></td></tr>`).join('')}
+  </tbody></table></div></section>
+  <section class="card"><h2>Demo data</h2><p class="mute">Put back the sample agencies, people and clauses.</p><button class="bad" id="reset">Reset demo</button></section></div>`;
+}
+
+/* ---------- modals ---------- */
+let draft=null;
+function mSubmit(cid){
+  const c=S.clauses.find(x=>x.id===cid);draft={c,data:null,diff:null};
+  open(`<div class="row" style="justify-content:space-between"><h2>${esc(c.ref)} ${esc(c.title)}</h2><button class="ghost sm" data-close>Close</button></div>
+  <p class="mute" style="margin:0">${esc(unitName(c.unit))} · ${c.mode==='auto'?'Automated':'Manual'} · goes to ${approvers(c.unit).map(x=>esc(x.name)).join(', ')||'no approver yet'}</p>
+  ${c.guide.length?`<div><h3>How to do it</h3><ol class="steps" style="margin-top:8px">${c.guide.map(g=>`<li>${esc(g)}</li>`).join('')}</ol></div>`:''}
+  <label>${c.mode==='auto'?'Raw data file (Excel or CSV)':'Attach file (optional)'}<input type="file" id="file" accept=".xlsx,.xls,.csv"></label>
+  ${c.mode==='auto'?`<div class="row"><span class="small mute">No file handy?</span><button class="ghost sm" id="sample">Use a sample file</button></div>`:''}
+  <div id="out"></div>
+  <label>${c.mode==='manual'?'Message to your RO':'Note to your RO (optional)'}<textarea id="note" placeholder="${c.mode==='manual'?'What should the approver know?':'Anything to explain about the changes?'}"></textarea></label>
+  <div class="note">Once sent, this submission is locked. To change it you withdraw it and send again.</div>
+  <div class="row"><button id="send" disabled>Send to RO</button><button class="ghost" data-close>Cancel</button></div>`);
+  const upd=()=>{$('#send').disabled=c.mode==='auto'?!draft.data:!$('#note').value.trim()};
+  $('#note').addEventListener('input',upd);
+  const show=(d,name)=>{draft.data=d;draft.file=name;
+    if(c.mode==='auto'){draft.diff=diff(c.baseline,d,c.logic);$('#out').innerHTML=`<div class="card" style="background:var(--bg)"><h3>Review before sending: ${esc(name)}</h3><p class="small mute">Compared with the last approved data (${esc(c.baseline?.name||'none')}). Green is new, yellow changed, red removed.</p>${diffBox(draft.diff)}${dataTable({...d,lg:c.logic,prev:c.baseline},draft.diff)}</div>`}
+    else $('#out').innerHTML=`<div class="card" style="background:var(--bg)"><h3>${esc(name)}</h3>${dataTable(d)}</div>`;
+    upd()};
+  $('#file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
+    try{show(await readFile(f),f.name)}catch(err){$('#out').innerHTML=`<p class="pill bad">Could not read that file: ${esc(err.message)}</p>`}});
+  $('#sample')?.addEventListener('click',()=>show(c.baseline?mutate(c.baseline):{cols:['ID','Item'],rows:[['1','Sample']]},'sample_upload.xlsx'));
+  $('#send').addEventListener('click',()=>{
+    S.subs.push({id:uid(),clauseId:c.id,by:me().id,at:Date.now(),state:'submitted',file:draft.file||'',cols:draft.data?.cols,rows:draft.data?.rows,note:$('#note').value.trim(),diff:draft.diff});
+    save();close();render();toast(`Sent to ${approvers(c.unit).map(x=>x.name).join(', ')||'RO'}`)});
+}
+function readFile(f){
+  return f.arrayBuffer().then(buf=>{
+    let rows;
+    if(window.XLSX){const wb=XLSX.read(buf,{type:'array'});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''})}
+    else rows=new TextDecoder().decode(buf).split(/\r?\n/).map(l=>l.split(','));
+    rows=rows.filter(r=>r.some(v=>String(v).trim()!==''));
+    if(rows.length<1)throw new Error('the sheet is empty');
+    return {cols:rows[0].map(String),rows:rows.slice(1).map(r=>rows[0].map((_,i)=>String(r[i]??'')))};
+  });
+}
+function mView(sid,review){
+  const s=S.subs.find(x=>x.id===sid),c=S.clauses.find(x=>x.id===s.clauseId);
+  const label={submitted:'Waiting for RO',approved:'Approved',rejected:'Returned',withdrawn:'Withdrawn'}[s.state];
+  open(`<div class="row" style="justify-content:space-between"><h2>${esc(c.ref)} ${esc(c.title)}</h2><button class="ghost sm" data-close>Close</button></div>
+  <div class="row"><span class="pill ${s.state==='approved'?'ok':s.state==='rejected'?'bad':'warn'}">${label}</span><span class="small mute">Submitted by ${esc(uname(s.by))}, ${fmtT(s.at)}${s.file?` · ${esc(s.file)}`:''}</span></div>
+  ${s.note?`<div class="lock">“${esc(s.note)}”</div>`:''}
+  ${s.diff?`<div><h3>Changes since last approval</h3>${diffBox(s.diff)}</div>`:''}
+  ${s.rows?dataTable({cols:s.cols,rows:s.rows,lg:c.logic,prev:c.baseline&&s.state==='submitted'?c.baseline:s.prev},s.diff):''}
+  ${s.decidedBy?`<p><b>${esc(uname(s.decidedBy))}</b>, ${fmtT(s.decidedAt)}${s.comment?`: “${esc(s.comment)}”`:''}</p>`:''}
+  ${review?`<label>Comment<textarea id="cmt" placeholder="Needed if you return it"></textarea></label>
+  <div class="row"><button class="ok" id="approve">Approve</button><button class="bad" id="reject">Return to submitter</button></div>`:''}`);
+  if(!review)return;
+  const decide=st=>{const cm=$('#cmt').value.trim();if(st==='rejected'&&!cm){$('#cmt').focus();toast('Add a comment so the submitter knows what to fix');return}
+    s.prev=c.baseline;s.state=st;s.decidedBy=me().id;s.decidedAt=Date.now();s.comment=cm;
+    if(st==='approved'&&s.rows&&c.mode==='auto')c.baseline={name:s.file,cols:s.cols,rows:s.rows};
+    save();close();render();toast(st==='approved'?'Approved. Remember to set the clause status to done.':'Returned to submitter')};
+  $('#approve').addEventListener('click',()=>decide('approved'));
+  $('#reject').addEventListener('click',()=>decide('rejected'));
+}
+function mClause(cid){
+  const c=S.clauses.find(x=>x.id===cid)||{unit:units()[0].key,ref:'',title:'',desc:'',mode:'manual',freq:'quarterly',sp:'',guide:[],lastDone:'',logic:{key:'',cols:[],pct:10}};
+  const lg=c.logic||{key:'',cols:[],pct:10};
+  open(`<div class="row" style="justify-content:space-between"><h2>${cid?'Edit clause':'New clause'}</h2><button class="ghost sm" data-close>Close</button></div>
+  <form id="cf" style="display:grid;gap:12px">
+  <div class="f2"><label>Department<select id="c_unit">${units().map(n=>`<option value="${n.key}" ${n.key===c.unit?'selected':''}>${esc(unitName(n.key))}</option>`).join('')}</select></label>
+  <label>IM8 clause reference<input id="c_ref" required value="${esc(c.ref)}" placeholder="e.g. AC-1"></label>
+  <label>Title<input id="c_title" required value="${esc(c.title)}"></label>
+  <label>How often<select id="c_freq">${Object.keys(FREQ).map(f=>`<option ${f===c.freq?'selected':''}>${f}</option>`).join('')}</select></label>
+  <label>Last done<input type="date" id="c_last" value="${esc(c.lastDone)}"></label></div>
+  <label>Description<textarea id="c_desc">${esc(c.desc)}</textarea></label>
+  <label>Link to SharePoint for approvals (text only)<input id="c_sp" value="${esc(c.sp)}"></label>
+  <label>Guide for submitters (one step per line)<textarea id="c_guide">${esc(c.guide.join('\n'))}</textarea></label>
+  <fieldset class="card" style="background:var(--bg)"><legend><b>Mode</b></legend>
+   <div class="row"><label class="row"><input type="radio" name="mode" value="manual" style="width:auto;min-height:0" ${c.mode!=='auto'?'checked':''}> Manual: submitter attaches a file and writes to the approver</label>
+   <label class="row"><input type="radio" name="mode" value="auto" style="width:auto;min-height:0" ${c.mode==='auto'?'checked':''}> Automated: CTP compares each upload with the last approved data</label></div>
+   <div id="autoBox" class="f2" style="margin-top:10px">
+    <label>Match rows on column<input id="c_key" value="${esc(lg.key)}" placeholder="e.g. User ID"></label>
+    <label>Highlight changes in columns (comma separated)<input id="c_cols" value="${esc(lg.cols.join(', '))}" placeholder="e.g. Role, Status"></label>
+    <label>Flag if row count changes by more than (%)<input type="number" id="c_pct" min="0" value="${lg.pct}"></label>
+    <label>Starting data (optional)<input type="file" id="c_base" accept=".xlsx,.xls,.csv"></label>
+   </div></fieldset>
+  <div class="row"><button type="submit">Save clause</button><button type="button" class="ghost" data-close>Cancel</button></div></form>`);
+  const sync=()=>{$('#autoBox').style.display=sheet.querySelector('[name=mode]:checked').value==='auto'?'grid':'none'};
+  sheet.querySelectorAll('[name=mode]').forEach(r=>r.addEventListener('change',sync));sync();
+  let base=c.baseline||null;
+  $('#c_base').addEventListener('change',async e=>{const f=e.target.files[0];if(f)try{base={name:f.name,...await readFile(f)};toast(`Loaded ${base.rows.length} rows`)}catch(err){toast('Could not read that file')}});
+  $('#cf').addEventListener('submit',e=>{e.preventDefault();
+    const mode=sheet.querySelector('[name=mode]:checked').value;
+    const o={unit:$('#c_unit').value,ref:$('#c_ref').value.trim(),title:$('#c_title').value.trim(),desc:$('#c_desc').value.trim(),freq:$('#c_freq').value,lastDone:$('#c_last').value,sp:$('#c_sp').value.trim(),guide:$('#c_guide').value.split('\n').map(x=>x.trim()).filter(Boolean),mode,
+      logic:mode==='auto'?{key:$('#c_key').value.trim(),cols:$('#c_cols').value.split(',').map(x=>x.trim()).filter(Boolean),pct:+$('#c_pct').value||0}:null,baseline:mode==='auto'?base:null};
+    if(mode==='auto'&&!o.logic.key){$('#c_key').focus();toast('Say which column identifies a row');return}
+    if(cid)Object.assign(c,o);else S.clauses.push({id:uid(),status:'not done',...o});
+    save();close();render();toast('Clause saved')});
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if('close'in d)close();
+  else if(d.submit)mSubmit(d.submit);
+  else if(d.review)mView(d.review,true);
+  else if(d.view)mView(d.view,false);
+  else if(d.withdraw){const s=S.subs.find(x=>x.id===d.withdraw);s.state='withdrawn';s.decidedAt=Date.now();save();render();toast('Withdrawn. You can start it again from Things to submit.')}
+  else if(d.toggle){const c=S.clauses.find(x=>x.id===d.toggle);if(c.status==='done')c.status='not done';else{c.status='done';c.lastDone=today()}save();render()}
+  else if(d.unrole){const[k,id]=d.unrole.split('|');delete S.users.find(x=>x.id===id).roles[k];save();render()}
+  else if(d.enddel){S.dels=S.dels.filter(x=>x.id!==d.enddel);save();render()}
+  else if('editclause'in d)mClause(d.editclause);
+  else if(d.delclause){if(b.textContent==='Delete'){b.textContent='Sure?';b.classList.add('bad');return}S.clauses=S.clauses.filter(x=>x.id!==d.delclause);save();render();toast('Clause deleted')}
+  else if(b.id==='reset'){if(b.textContent!=='Yes, reset'){b.textContent='Yes, reset';return}S=seed();save();render();toast('Demo data reset')}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='who'){S.me=t.value;save();render()}
+  else if(t.dataset.addrole&&t.value){const[k,r]=t.dataset.addrole.split('|');S.users.find(x=>x.id===t.value).roles[k]=r;save();render()}
+});
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='delf')return;e.preventDefault();
+  const o={id:uid(),unit:$('#d_unit').value,from:$('#d_from').value,to:$('#d_to').value,until:$('#d_until').value};
+  if(o.from===o.to){toast('Pick a different covering person');return}
+  if(!o.until){toast('Pick an end date');return}
+  S.dels.push(o);save();render();toast('Reassigned');
+});
+
+const modeBtn=$('#mode');
+const setMode=d=>{document.documentElement.classList.toggle('dark',d);modeBtn.textContent=d?'Light mode':'Dark mode';modeBtn.setAttribute('aria-pressed',d)};
+setMode(document.documentElement.classList.contains('dark'));
+modeBtn.addEventListener('click',()=>{const d=!document.documentElement.classList.contains('dark');setMode(d);try{localStorage.setItem('ctp-mode',d?'dark':'light')}catch(e){}});
+function render(){
+  const u=me();
+  $('#who').innerHTML=S.users.map(x=>`<option value="${x.id}" ${x.id===u.id?'selected':''}>${esc(x.name)}${x.admin?' (admin)':''}</option>`).join('');
+  const n=reminders(u).length;$('#bell').innerHTML=`Reminders${n?` <span class="badge">${n}</span>`:''}`;
+  $('#adminLink').style.display=u.admin?'':'none';
+  const h=location.hash.slice(1);
+  if(h==='admin')vAdmin();else if(h==='reminders')vReminders();else if(unitOf(h))vUnit(h);else vHome();
+}
+window.addEventListener('hashchange',()=>{close();render();scrollTo(0,0)});
+render();
+}
+</script>
+</body>
+</html>
