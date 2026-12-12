@@ -14,11 +14,11 @@
 --pri:light-dark(#3b2fc9,#a99dff);--on:light-dark(#ffffff,#17142e);--acc:light-dark(#e8590c,#ff9f5a);
 --ok:light-dark(#0b8f74,#5fd8b8);--okb:light-dark(#dcf6ee,#143a34);--warn:light-dark(#b86e00,#ffc25c);--warnb:light-dark(#fff1d2,#3d3016);
 --bad:light-dark(#d4304a,#ff7d90);--badb:light-dark(#fdeceb,#45202b)}
-:root.dark{color-scheme:dark}
+body[data-mode=dark],body[data-mode=dark] *{color-scheme:dark}
 #mode{background:rgb(255 255 255/.14);color:var(--on);font-size:15px}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,"Segoe UI",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body{color-scheme:light;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,"Segoe UI",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 h1,h2,h3{line-height:1.08;margin:0;font-weight:900}
 h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(22px,3vw,28px)}h3{font-size:18px}
 a{color:var(--pri)}
@@ -70,6 +70,7 @@ a.stat:hover{transform:translateY(-2px)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .tag{display:inline-block;border-radius:8px;padding:1px 8px;font-size:13px;font-weight:800;white-space:nowrap;margin:1px 4px 1px 0;vertical-align:middle}
 .tag.ag{background:light-dark(#d3f4dd,#16402a);color:light-dark(#0a6b35,#7fe3a6)}
+.tag.ag-bravo{background:light-dark(#d6ecff,#14324d);color:light-dark(#0b4f8a,#8cc8ff)}
 .tag.rl{background:light-dark(#fff0a8,#463c10);color:light-dark(#6b5200,#ffd95c)}
 h2 .tag{font-size:clamp(20px,2.6vw,26px);padding:2px 12px;border-radius:12px}
 header .tag{font-size:12px}
@@ -120,10 +121,10 @@ footer{padding:28px max(4vw,16px);color:var(--mute);font-size:14px;text-align:ce
 @keyframes tick{0%,25%{stroke-dashoffset:1}45%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:1}}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}.hero svg *,.login svg *{animation:none!important}.a-tick{stroke-dashoffset:0}}
 </style>
-<script>try{if(localStorage.getItem('ctp-mode')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<script>try{if(localStorage.getItem('ctp-mode')==='dark')document.body.dataset.mode='dark'}catch(e){}</script>
 <header><div class="wrap">
   <a href="#home"><span aria-hidden="true">✓</span> CTP</a>
   <nav>
@@ -201,7 +202,9 @@ function seed(){
     {id:'u7',name:'Hannah Koh',agency:'bravo',title:'IT Manager',roles:{'bravo-it':'approver'}},
     {id:'u8',name:'Ivan Tay',agency:'bravo',title:'IT Officer',roles:{'bravo-it':'submitter'}},
     {id:'u9',name:'Jasmine Lee',agency:'bravo',title:'Finance Manager',roles:{'bravo-fin':'approver'}},
-    {id:'u10',name:'Kumar Suresh',agency:'bravo',title:'Finance Officer',roles:{'bravo-fin':'submitter'}}];
+    {id:'u10',name:'Kumar Suresh',agency:'bravo',title:'Finance Officer',roles:{'bravo-fin':'submitter'}},
+    {id:'u11',name:'John Doe H',agency:['alpha','bravo'],title:'IT Manager',roles:{'alpha-it':'approver','bravo-it':'approver'}},
+    {id:'u12',name:'Lina Wong',agency:'alpha',title:'IT Officer',roles:{'alpha-it':'submitter'}}];
   const accCols=['User ID','Name','Role','Status','Last login'];
   const accRows=[['S1021','Alan Koh','Admin','Active','2026-11-28'],['S1022','Bella Chua','User','Active','2026-12-01'],['S1031','Chen Wei','User','Active','2026-11-30'],['S1040','Devi Nair','Approver','Active','2026-11-25'],['S1044','Edwin Yeo','User','Disabled','2026-08-02'],['S1052','Fiona Lee','User','Active','2026-12-02'],['S1060','Grace Ong','Admin','Active','2026-11-29'],['S1063','Hafiz Rahman','User','Active','2026-11-27']];
   const venCols=['Vendor ID','Vendor','Bank','Account (last 4)'];
@@ -227,7 +230,7 @@ function seed(){
     {id:uid(),clauseId:clauses[3].id,by:'u6',at:Date.now()-40*864e5,state:'rejected',file:'patch_oct.xlsx',note:'3 servers pending.',decidedBy:'u4',decidedAt:Date.now()-39*864e5,comment:'Please add the planned patch dates for the 3 servers.'},
     {id:uid(),clauseId:clauses[5].id,by:'u2',at:Date.now()-60*864e5,state:'approved',file:'',note:'Count matched the book balance.',decidedBy:'u3',decidedAt:Date.now()-59*864e5,comment:''}];
   users.forEach(u=>u.login=u.name.split(" ")[0].toLowerCase());
-  return {v:6,agencies:[{id:'alpha',name:'Agency-Alpha'},{id:'bravo',name:'Agency-Bravo'}],depts:[{id:'it',name:'IT'},{id:'fin',name:'Finance'},{id:'hr',name:'HR'}],users,clauses,subs,dels:[{id:uid(),unit:'alpha-it',from:'u4',to:'u5',until:ymd(new Date(Date.now()+10*864e5))}]};
+  return {v:8,agencies:[{id:'alpha',name:'Agency-Alpha'},{id:'bravo',name:'Agency-Bravo'}],depts:[{id:'it',name:'IT'},{id:'fin',name:'Finance'},{id:'hr',name:'HR'}],users,clauses,subs,dels:[{id:uid(),unit:'alpha-it',from:'u4',to:'u5',until:ymd(new Date(Date.now()+10*864e5))}]};
 }
 function mutate(b){
   const rows=b.rows.map(r=>r.slice());
@@ -260,21 +263,24 @@ function diff(prev,cur,lg){
 /* ---------- state ---------- */
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||S.v!==6)S=seed();
+if(!S||S.v!==8)S=seed();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let sid=null;try{sid=localStorage.getItem('ctp-session')}catch(e){}
 const me=()=>S.users.find(u=>u.id===sid)||null;
 const setSession=id=>{sid=id;try{id?localStorage.setItem('ctp-session',id):localStorage.removeItem('ctp-session')}catch(e){}};
 const unitsOf=x=>units().filter(n=>x.roles[n.key]||canApprove(x,n.key)).map(n=>n.key);
-const seesUser=(u,x)=>u.id===x.id||u.admin||(!x.admin&&x.agency===u.agency&&(u.allDepts||unitsOf(x).some(k=>unitsOf(u).includes(k))));
+const seesUser=(u,x)=>u.id===x.id||u.admin||(!x.admin&&ags(x).some(a=>ags(u).includes(a))&&(u.allDepts||unitsOf(x).some(k=>unitsOf(u).includes(k))));
 const uname=id=>S.users.find(u=>u.id===id)?.name||'Unknown';
 const agName=id=>S.agencies.find(a=>a.id===id)?.name||'';
-const label=u=>u.admin?'Admin, all agencies':`${agName(u.agency)} - ${u.title}`;
-const agTag=t=>`<span class="tag ag">${esc(t)}</span>`;
+const ags=u=>u.agency==null?[]:[].concat(u.agency);
+const agRank=u=>u.admin?-1:Math.min(...ags(u).map(a=>S.agencies.findIndex(x=>x.id===a)))+(ags(u).length>1?.5:0);
+const byAg=list=>list.slice().sort((a,b)=>agRank(a)-agRank(b));
+const label=u=>u.admin?'Admin, all agencies':`${ags(u).map(agName).join(", ")} - ${u.title}`;
+const agTag=t=>`<span class="tag ag ag-${S.agencies.find(a=>a.name===t)?.id||'all'}">${esc(t)}</span>`;
 const rlTag=t=>`<span class="tag rl">${esc(t)}</span>`;
-const who=u=>u.admin?agTag('All agencies')+rlTag('Admin'):agTag(agName(u.agency))+rlTag(u.title);
+const who=u=>u.admin?agTag('All agencies')+rlTag('Admin'):ags(u).map(a=>agTag(agName(a))).join("")+rlTag(u.title);
 const unitTag=k=>{const n=unitOf(k);return n?`${agTag(n.a.name)} ${esc(n.d.name)}`:esc(k)};
-const seesAg=(u,a)=>u.admin||u.agency===a;
+const seesAg=(u,a)=>u.admin||ags(u).includes(a);
 const seesUnit=(u,k)=>u.admin||(seesAg(u,k.split('-')[0])&&(u.allDepts||!!u.roles[k]||canApprove(u,k)));
 const myAgencies=u=>S.agencies.filter(a=>S.depts.some(d=>seesUnit(u,`${a.id}-${d.id}`)));
 const myClauses=u=>S.clauses.filter(c=>seesUnit(u,c.unit));
@@ -388,7 +394,7 @@ function vAdmin(){
   app.innerHTML=`<div class="wrap"><h1>Admin</h1>
   <section><h2>Roles by department</h2><div class="card scroll" style="padding:8px"><table class="stack"><thead><tr><th>Department</th><th>Approvers</th><th>Submitters</th></tr></thead><tbody>
   ${units().map(n=>`<tr><td>${agTag(n.a.name)}<br><b>${esc(n.d.name)}</b></td>${['approver','submitter'].map(r=>`<td>${S.users.filter(x=>x.roles[n.key]===r).map(x=>`<span class="chip">${esc(x.name)}<button aria-label="Remove ${esc(x.name)}" data-unrole="${n.key}|${x.id}">×</button></span>`).join('')}
-    <select data-addrole="${n.key}|${r}" aria-label="Add ${r}" style="margin-top:6px"><option value="">+ Add ${r}</option>${opts('',S.users.filter(x=>!x.roles[n.key]&&!x.admin&&x.agency===n.a.id))}</select></td>`).join('')}</tr>`).join('')}
+    <select data-addrole="${n.key}|${r}" aria-label="Add ${r}" style="margin-top:6px"><option value="">+ Add ${r}</option>${opts('',S.users.filter(x=>!x.roles[n.key]&&!x.admin&&ags(x).includes(n.a.id)))}</select></td>`).join('')}</tr>`).join('')}
   </tbody></table></div></section>
   <section><h2>Temporary reassignment</h2><div class="card"><p class="mute" style="margin-top:0">When an approver is on leave, their approvals go to someone else until the end date.</p>
   <form id="delf" class="f2"><label>Department<select id="d_unit">${units().map(n=>`<option value="${n.key}">${esc(unitName(n.key))}</option>`).join('')}</select></label>
@@ -517,30 +523,30 @@ document.addEventListener('submit',e=>{
   const o={id:uid(),unit:$('#d_unit').value,from:$('#d_from').value,to:$('#d_to').value,until:$('#d_until').value};
   if(o.from===o.to){toast('Pick a different covering person');return}
   const ua=o.unit.split('-')[0],cov=S.users.find(x=>x.id===o.to);
-  if(!cov.admin&&cov.agency!==ua){toast(`${cov.name} is not in ${agName(ua)}, so they can't cover it`);return}
+  if(!cov.admin&&!ags(cov).includes(ua)){toast(`${cov.name} is not in ${agName(ua)}, so they can't cover it`);return}
   if(!o.until){toast('Pick an end date');return}
   S.dels.push(o);save();render();toast('Reassigned');
 });
 
 const modeBtn=$('#mode');
-const setMode=d=>{document.documentElement.classList.toggle('dark',d);modeBtn.textContent=d?'Light mode':'Dark mode';modeBtn.setAttribute('aria-pressed',d)};
-setMode(document.documentElement.classList.contains('dark'));
-modeBtn.addEventListener('click',()=>{const d=!document.documentElement.classList.contains('dark');setMode(d);try{localStorage.setItem('ctp-mode',d?'dark':'light')}catch(e){}});
+const setMode=d=>{document.body.dataset.mode=d?'dark':'light';modeBtn.textContent=d?'Light mode':'Dark mode';modeBtn.setAttribute('aria-pressed',d)};
+setMode(document.body.dataset.mode==='dark');
+modeBtn.addEventListener('click',()=>{const d=document.body.dataset.mode!=='dark';setMode(d);try{localStorage.setItem('ctp-mode',d?'dark':'light')}catch(e){}});
 function vLogin(){
   app.innerHTML=`<div class="wrap login"><div class="card">
     <h1>Compliance Tracking Portal</h1>
     <p class="mute">This portal helps you manage compliance across your organisation. Track every clause you must follow, such as IM8 and other policies and standards, submit evidence, get approvals and keep a record of past reviews, all in one place.</p>
-    <h2 style="margin-top:18px">Log in</h2><p class="small mute">Pick a demo account to log in as that person.</p>
+    <h2 style="margin-top:18px">Mock Log in</h2><p class="small mute">Pick a demo account to log in as that person.</p>
     <ul class="clean" style="margin-top:14px">
-    ${S.users.map(x=>`<li><span><b>${esc(x.name)}</b><br>${who(x)}</span><button class="sm" data-as="${x.id}">Log in</button></li>`).join('')}
+    ${byAg(S.users).map(x=>`<li><span><b>${esc(x.name)}</b><br>${who(x)}</span><button class="sm" data-as="${x.id}">Log in</button></li>`).join('')}
     </ul></div>${ART}</div>`;
 }
 function vPeople(){
-  const u=me(),list=S.users.filter(x=>seesUser(u,x));
-  const scope=u.admin?'everyone in every agency':u.allDepts?`everyone in ${agName(u.agency)}`:'people who work in the same departments as you';
+  const u=me(),list=byAg(S.users.filter(x=>seesUser(u,x)));
+  const scope=u.admin?'everyone in every agency':u.allDepts?`everyone in ${ags(u).map(agName).join(" and ")}`:'people who work in the same departments as you';
   app.innerHTML=`<div class="wrap"><h1>People</h1><p class="mute">You can see ${esc(scope)}.</p>
   <section><div class="card scroll" style="padding:8px"><table class="stack"><thead><tr><th>Name</th><th>Agency</th><th>Job title</th><th>Departments and roles</th></tr></thead><tbody>
-  ${list.map(x=>`<tr><td><b>${esc(x.name)}</b>${x.id===u.id?' <span class="pill pri">You</span>':''}</td><td>${agTag(x.admin?'All agencies':agName(x.agency))}</td><td>${rlTag(x.title)}</td><td>${unitsOf(x).map(k=>`${esc(unitOf(k).d.name)}: ${rlTag(x.roles[k]||'acting approver')}`).join(' ')||(x.admin?'Manages roles and clauses':x.allDepts?'Oversees all departments':'')}</td></tr>`).join('')}
+  ${list.map(x=>`<tr><td><b>${esc(x.name)}</b>${x.id===u.id?' <span class="pill pri">You</span>':''}</td><td>${x.admin?agTag('All agencies'):ags(x).map(a=>agTag(agName(a))).join('')}</td><td>${rlTag(x.title)}</td><td>${unitsOf(x).map(k=>`${esc(unitOf(k).d.name)}: ${rlTag(x.roles[k]||'acting approver')}`).join(' ')||(x.admin?'Manages roles and clauses':x.allDepts?'Oversees all departments':'')}</td></tr>`).join('')}
   </tbody></table></div></section></div>`;
 }
 document.addEventListener('click',e=>{
