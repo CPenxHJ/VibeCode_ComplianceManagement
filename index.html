@@ -100,11 +100,20 @@ ul.clean li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-
 #modal{position:fixed;inset:0;background:rgb(23 20 46/.55);display:none;place-items:start center;overflow-y:auto;padding:24px 12px;z-index:20}
 #modal.on{display:grid}
 #modal .card{width:min(940px,100%);display:grid;gap:14px}
+.chk{display:inline-flex;align-items:center;gap:6px;margin:2px 14px 2px 0;font-weight:700;white-space:nowrap}.chk input{width:auto;margin:0}
+.done-pop{text-align:center;display:grid;gap:10px;justify-items:center;padding:8px 0}
+.done-pop p{margin:0;max-width:34em}
+.done-pop .tick{width:64px;height:64px;border-radius:50%;background:var(--okb);color:var(--ok);display:grid;place-items:center;font-size:34px;font-weight:900}
+.done-pop button{min-width:140px;margin-top:6px}
 .steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:6px}
 .steps li{counter-increment:s;display:flex;gap:10px}
 .steps li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--pri);color:var(--on);display:grid;place-items:center;font-weight:900;font-size:14px}
 .f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
 .note{background:var(--warnb);color:var(--ink);border-radius:14px;padding:10px 14px;font-size:15px}
+.pill.mode{cursor:help}.pill.mode.auto{background:var(--soft);color:var(--pri)}
+#tipBox{position:fixed;z-index:200;max-width:300px;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.45;font-weight:600;padding:10px 12px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);pointer-events:none;opacity:0;transition:opacity .12s}#tipBox.on{opacity:1}
+.dsec h2{color:var(--ink)}.dsec.bad h2{color:var(--bad)}.dsec.warn h2{color:var(--warn)}
+.dsec.bad .card{border-left:6px solid var(--bad)}.dsec.warn .card{border-left:6px solid var(--warn)}
 .lock{background:var(--soft);border-radius:14px;padding:10px 14px;font-weight:700}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-weight:800;z-index:30;display:none}
 footer{padding:28px max(4vw,16px);color:var(--mute);font-size:14px;text-align:center}
@@ -133,7 +142,7 @@ footer{padding:28px max(4vw,16px);color:var(--mute);font-size:14px;text-align:ce
   <a href="#home"><span aria-hidden="true">✓</span> CTP</a>
   <nav>
     <span id="navIn" class="row">
-      <a href="#home">Main menu</a>
+      <a href="#home" id="homeLink">Main menu</a>
       <a href="#people">People</a>
       <a href="#reminders" id="bell">Reminders</a>
       <a href="#admin" id="adminLink">Admin</a>
@@ -196,6 +205,7 @@ const FREQ={monthly:1,quarterly:3,'half-yearly':6,yearly:12};
 /* ---------- sample data ---------- */
 function seed(){
   const t=today();
+  const soon=m=>{const d=pd(addM(t,-m));d.setDate(d.getDate()+1+Math.floor(Math.random()*29));return ymd(d)}; // due in 1-29 days
   const users=[
     {id:'u1',name:'Aisha Tan',agency:null,title:'Admin',admin:true,roles:{}},
     {id:'u2',name:'Ben Lim',agency:'alpha',title:'Finance Officer',roles:{'alpha-fin':'submitter'}},
@@ -216,15 +226,15 @@ function seed(){
   const privRows=[['P-01','root-db01','DB admin','Active','2026-11-20'],['P-02','svc-backup','Service','Active','2026-12-01'],['P-03','adm-firewall','Network admin','Active','2026-11-15'],['P-04','adm-ad','Directory admin','Active','2026-11-30']];
   const C=(o)=>Object.assign({id:uid(),policy:'IM8',status:'not done',guide:[],logic:null,baseline:null},o);
   const clauses=[
-    C({unit:'alpha-it',ref:'AC-1',title:'User access review',desc:'Review all system user accounts and roles; remove leavers and excess rights.',mode:'auto',freq:'quarterly',lastDone:addM(t,-3),sp:'SharePoint > ICT Compliance > Access Reviews > 2026',guide:['Export the user list from the system admin console as Excel or CSV.','Upload it here. CTP compares it with the last approved list.','Check the highlighted changes and add a note for your RO.','Send to RO.'],logic:{key:'User ID',cols:['Role','Status'],pct:10},baseline:{name:'users_sep.xlsx',cols:accCols,rows:accRows}}),
-    C({unit:'alpha-it',ref:'LG-2',title:'Security log review',desc:'Confirm security logs were reviewed and anomalies followed up.',mode:'manual',freq:'monthly',lastDone:addM(t,-1),status:'done',sp:'SharePoint > ICT Compliance > Log Reviews',guide:['Attach the monthly log review sheet.','Write a short summary of anything unusual.','Send to RO.']}),
+    C({unit:'alpha-it',ref:'AC-1',title:'User access review',desc:'Review all system user accounts and roles; remove leavers and excess rights.',mode:'auto',freq:'quarterly',lastDone:soon(3),sp:'SharePoint > ICT Compliance > Access Reviews > 2026',guide:['Export the user list from the system admin console as Excel or CSV.','Upload it here. CTP compares it with the last approved list.','Check the highlighted changes and add a note for your RO.','Send to RO.'],logic:{key:'User ID',cols:['Role','Status'],pct:10},baseline:{name:'users_sep.xlsx',cols:accCols,rows:accRows}}),
+    C({unit:'alpha-it',ref:'LG-2',title:'Security log review',desc:'Confirm security logs were reviewed and anomalies followed up.',mode:'manual',freq:'monthly',lastDone:soon(1),sp:'SharePoint > ICT Compliance > Log Reviews',guide:['Attach the monthly log review sheet.','Write a short summary of anything unusual.','Send to RO.']}),
     C({unit:'alpha-it',ref:'BK-1',title:'Backup restore test',desc:'Restore a sample backup and record the result.',mode:'manual',freq:'half-yearly',lastDone:addM(t,-5),status:'done',sp:'SharePoint > ICT Compliance > DR & Backup',guide:['Attach the restore test record.','State which system was restored and how long it took.']}),
     C({unit:'alpha-it',ref:'PT-3',title:'Patch status report',desc:'Servers and endpoints patched within the required window.',mode:'manual',freq:'monthly',lastDone:addM(t,-2),sp:'SharePoint > ICT Compliance > Patching',guide:['Attach the patch compliance export.','List any machines still unpatched and why.']}),
-    C({policy:'Finance policy',unit:'alpha-fin',ref:'FN-4',title:'Vendor bank details changes',desc:'Verify every change to vendor bank accounts was authorised.',mode:'auto',freq:'monthly',lastDone:addM(t,-1),sp:'SharePoint > Finance > Vendor Master',guide:['Export the vendor master list.','Upload it; CTP lists new, removed and changed bank details.','Send to RO.'],logic:{key:'Vendor ID',cols:['Bank','Account (last 4)'],pct:20},baseline:{name:'vendors_oct.xlsx',cols:venCols,rows:venRows}}),
+    C({policy:'Finance policy',unit:'alpha-fin',ref:'FN-4',title:'Vendor bank details changes',desc:'Verify every change to vendor bank accounts was authorised.',mode:'auto',freq:'monthly',lastDone:soon(1),sp:'SharePoint > Finance > Vendor Master',guide:['Export the vendor master list.','Upload it; CTP lists new, removed and changed bank details.','Send to RO.'],logic:{key:'Vendor ID',cols:['Bank','Account (last 4)'],pct:20},baseline:{name:'vendors_oct.xlsx',cols:venCols,rows:venRows}}),
     C({policy:'Finance policy',unit:'alpha-fin',ref:'FN-7',title:'Petty cash count',desc:'Surprise count of petty cash with a witness.',mode:'manual',freq:'quarterly',lastDone:addM(t,-2),status:'done',sp:'SharePoint > Finance > Petty Cash'}),
-    C({policy:'HR policy',unit:'alpha-hr',ref:'HR-2',title:'Leavers account removal',desc:'Every leaver\'s accounts removed within 7 days of last day.',mode:'manual',freq:'monthly',lastDone:addM(t,-1),sp:'SharePoint > HR > Offboarding'}),
+    C({policy:'HR policy',unit:'alpha-hr',ref:'HR-2',title:'Leavers account removal',desc:'Every leaver\'s accounts removed within 7 days of last day.',mode:'manual',freq:'monthly',lastDone:soon(1),sp:'SharePoint > HR > Offboarding'}),
     C({unit:'bravo-it',ref:'AC-4',title:'Privileged account review',desc:'Review admin and service accounts and their owners.',mode:'auto',freq:'quarterly',lastDone:addM(t,-2),status:'done',sp:'SharePoint > Bravo ICT > Privileged Access',logic:{key:'ID',cols:['Role','Status'],pct:10},baseline:{name:'priv_q3.xlsx',cols:['ID','Account','Role','Status','Last login'],rows:privRows}}),
-    C({policy:'Finance policy',unit:'bravo-fin',ref:'FN-1',title:'Bank reconciliation sign-off',desc:'Monthly bank reconciliations prepared and reviewed.',mode:'manual',freq:'monthly',lastDone:addM(t,-1),sp:'SharePoint > Bravo Finance > Reconciliations'})];
+    C({policy:'Finance policy',unit:'bravo-fin',ref:'FN-1',title:'Bank reconciliation sign-off',desc:'Monthly bank reconciliations prepared and reviewed.',mode:'manual',freq:'monthly',lastDone:soon(1),sp:'SharePoint > Bravo Finance > Reconciliations'})];
   const ac=clauses[0];
   const cur=mutate(ac.baseline);
   const subs=[
@@ -234,7 +244,7 @@ function seed(){
     {id:uid(),clauseId:clauses[3].id,by:'u6',at:Date.now()-40*864e5,state:'rejected',file:'patch_oct.xlsx',note:'3 servers pending.',decidedBy:'u4',decidedAt:Date.now()-39*864e5,comment:'Please add the planned patch dates for the 3 servers.'},
     {id:uid(),clauseId:clauses[5].id,by:'u2',at:Date.now()-60*864e5,state:'approved',file:'',note:'Count matched the book balance.',decidedBy:'u3',decidedAt:Date.now()-59*864e5,comment:''}];
   users.forEach(u=>u.login=u.name.split(" ")[0].toLowerCase());
-  return {v:12,agencies:[{id:'alpha',name:'Agency-Alpha'},{id:'bravo',name:'Agency-Bravo'}],depts:[{id:'it',name:'IT'},{id:'fin',name:'Finance'},{id:'hr',name:'HR'}],users,clauses,subs,dels:[{id:uid(),unit:'alpha-it',from:'u4',to:'u5',until:ymd(new Date(Date.now()+10*864e5))}]};
+  return {v:13,agencies:[{id:'alpha',name:'Agency-Alpha'},{id:'bravo',name:'Agency-Bravo'}],depts:[{id:'it',name:'IT'},{id:'fin',name:'Finance'},{id:'hr',name:'HR'}],users,clauses,subs,dels:[{id:uid(),unit:'alpha-it',from:'u4',to:'u5',until:ymd(new Date(Date.now()+10*864e5))}]};
 }
 function mutate(b){
   const rows=b.rows.map(r=>r.slice());
@@ -267,7 +277,7 @@ function diff(prev,cur,lg){
 /* ---------- state ---------- */
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||S.v!==12)S=seed();
+if(!S||S.v!==13)S=seed();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let sid=null;try{sid=localStorage.getItem('ctp-session')}catch(e){}
 const me=()=>S.users.find(u=>u.id===sid)||null;
@@ -278,15 +288,15 @@ const uname=id=>S.users.find(u=>u.id===id)?.name||'Unknown';
 const agName=id=>S.agencies.find(a=>a.id===id)?.name||'';
 const ags=u=>u.agency==null?[]:[].concat(u.agency);
 const agRank=u=>u.admin?-1:Math.min(...ags(u).map(a=>S.agencies.findIndex(x=>x.id===a)))+(ags(u).length>1?.5:0);
-const roleRank=u=>{const t=u.title||"",lv=/CEO/.test(t)?0:/Manager/.test(t)?1:2,dp=["HR","IT","Finance"].findIndex(d=>t.startsWith(d));return lv*10+(dp<0?9:dp)};
+const roleRank=u=>{const t=u.title||"";if(/CEO/.test(t))return 0;const dp=["IT","HR","Finance"].findIndex(d=>t.startsWith(d));return 10+(dp<0?9:dp)*10+(/Manager/.test(t)?0:1)};
 const byAg=list=>list.slice().sort((a,b)=>agRank(a)-agRank(b)||roleRank(a)-roleRank(b));
 const label=u=>u.admin?'Admin, all agencies':`${ags(u).map(agName).join(", ")} - ${u.title}`;
 const agTag=t=>`<span class="tag ag ag-${S.agencies.find(a=>a.name===t)?.id||'all'}">${esc(t)}</span>`;
 const rlTag=t=>`<span class="tag rl">${esc(t)}</span>`;
 const who=u=>u.admin?agTag('All agencies')+rlTag('Admin'):ags(u).map(a=>agTag(agName(a))).join("")+rlTag(u.title);
 const unitTag=k=>{const n=unitOf(k);return n?`${agTag(n.a.name)} ${esc(n.d.name)}`:esc(k)};
-const seesAg=(u,a)=>u.admin||ags(u).includes(a);
-const seesUnit=(u,k)=>u.admin||(seesAg(u,k.split('-')[0])&&(u.allDepts||!!u.roles[k]||canApprove(u,k)));
+const seesAg=(u,a)=>ags(u).includes(a);
+const seesUnit=(u,k)=>!u.admin&&(seesAg(u,k.split('-')[0])&&(u.allDepts||!!u.roles[k]||canApprove(u,k)));
 const myAgencies=u=>S.agencies.filter(a=>S.depts.some(d=>seesUnit(u,`${a.id}-${d.id}`)));
 const myClauses=u=>S.clauses.filter(c=>seesUnit(u,c.unit));
 const units=()=>S.agencies.flatMap(a=>S.depts.map(d=>({key:`${a.id}-${d.id}`,a,d})));
@@ -294,20 +304,20 @@ const unitOf=k=>units().find(u=>u.key===k);
 const unitName=k=>{const u=unitOf(k);return u?`${u.a.name} · ${u.d.name}`:k};
 const activeDels=()=>S.dels.filter(d=>d.until>=today());
 const canApprove=(u,k)=>u.roles[k]==='approver'||activeDels().some(d=>d.unit===k&&d.to===u.id);
-const canManage=(u,k)=>!!u&&(u.admin||u.roles[k]==='approver');
+const canManage=(u,k)=>!!u&&u.roles[k]==="approver";
 const isSub=(u,k)=>u.roles[k]==='submitter';
 const approvers=k=>S.users.filter(u=>canApprove(u,k));
 const pending=c=>S.subs.find(s=>s.clauseId===c.id&&s.state==='submitted');
 const lastSub=c=>S.subs.filter(s=>s.clauseId===c.id).sort((a,b)=>b.at-a.at)[0];
 const next=c=>c.lastDone?addM(c.lastDone,FREQ[c.freq]):today();
 function dueTag(c){
-  if(c.status==='done')return '<span class="pill ok">Done</span>';
   const n=days(next(c));
   if(n<0)return `<span class="pill bad">Overdue ${-n}d</span>`;
-  if(n<=14)return `<span class="pill warn">${n?`Due in ${n}d`:'Due today'}</span>`;
-  return '<span class="pill">Not done</span>';
+  if(n<=30)return `<span class="pill warn">${n?`Due in ${n}d`:'Due today'}</span>`;
+  return `<span class="pill">Due in ${n}d</span>`;
 }
-const toSubmit=u=>S.clauses.filter(c=>isSub(u,c.unit)&&c.status!=='done'&&!pending(c));
+const isDone=c=>c.status==='done'&&days(next(c))>14;
+const toSubmit=u=>S.clauses.filter(c=>isSub(u,c.unit)&&!isDone(c)&&!pending(c));
 const toApprove=u=>S.subs.filter(s=>s.state==='submitted'&&canApprove(u,S.clauses.find(c=>c.id===s.clauseId)?.unit));
 function reminders(u){
   const r=[];
@@ -324,6 +334,17 @@ const app=$('#app'),modal=$('#modal'),sheet=$('#sheet');
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2600)}
 function open(html){sheet.innerHTML=html;modal.classList.add('on');sheet.querySelector('input,textarea,select,button')?.focus()}
 function close(){modal.classList.remove('on');sheet.innerHTML='';draft=null}
+const MODE_TIP={auto:'Just upload this cycle\'s file, e.g. this month\'s user list. The portal spots what changed for you.',
+  manual:'Do the check yourself and add a note. Your manager reviews it by eye.'};
+const modeTag=c=>{const a=c.mode==='auto';return `<span class="pill mode ${a?'auto':''}" tabindex="0" data-tip="${esc(MODE_TIP[a?'auto':'manual'])}">${a?'Automated':'Manual'} ⓘ</span>`};
+const tipBox=document.createElement('div');tipBox.id='tipBox';tipBox.setAttribute('role','tooltip');document.body.appendChild(tipBox);
+function showTip(el){tipBox.textContent=el.dataset.tip;tipBox.classList.add('on');const r=el.getBoundingClientRect(),w=tipBox.offsetWidth,h=tipBox.offsetHeight;
+  let x=Math.min(Math.max(8,r.left),innerWidth-w-8),y=r.bottom+8;if(y+h>innerHeight-8)y=r.top-h-8;tipBox.style.left=x+'px';tipBox.style.top=y+'px'}
+const hideTip=()=>tipBox.classList.remove('on');
+document.addEventListener('mouseover',e=>{const t=e.target.closest('[data-tip]');t?showTip(t):hideTip()});
+document.addEventListener('focusin',e=>{const t=e.target.closest('[data-tip]');t?showTip(t):hideTip()});
+document.addEventListener('scroll',hideTip,true);
+function notice(title,body){open(`<div class="done-pop"><div class="tick" aria-hidden="true">✓</div><h2>${esc(title)}</h2><p>${body}</p><p class="small mute">Demo only: no email is actually sent.</p><button data-close>OK</button></div>`)}
 modal.addEventListener('click',e=>{if(e.target===modal)close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('on'))close()});
 
@@ -345,7 +366,7 @@ function diffBox(df){
 /* ---------- views ---------- */
 function vHome(){
   const u=me(),ts=toSubmit(u).length,ta=toApprove(u).length,rm=reminders(u).length;
-  const mc=myClauses(u),dn=c=>days(next(c)),over=mc.filter(c=>c.status!=='done'&&dn(c)<0).length;
+  const mc=myClauses(u),dn=c=>days(next(c)),over=mc.filter(c=>!isDone(c)&&dn(c)<0).length;
   const d30=mc.filter(c=>dn(c)>=0&&dn(c)<=30).length,d60=mc.filter(c=>dn(c)>30&&dn(c)<=60).length;
   app.innerHTML=`<div class="wrap">
   <h1 class="title">Compliance Tracking Portal</h1>
@@ -355,7 +376,7 @@ function vHome(){
     ${myAgencies(u).flatMap(a=>S.depts.filter(d=>seesUnit(u,`${a.id}-${d.id}`)).map(d=>{const k=`${a.id}-${d.id}`,cs=S.clauses.filter(c=>c.unit===k);
       const role=u.roles[k]||(canApprove(u,k)?'acting approver':u.admin?'admin':'');
       const pend=S.subs.filter(s=>s.state==='submitted'&&cs.some(c=>c.id===s.clauseId)).length;
-      const ov=cs.filter(c=>c.status!=='done'&&dn(c)<0).length,c30=cs.filter(c=>dn(c)>=0&&dn(c)<=30).length,c60=cs.filter(c=>dn(c)>30&&dn(c)<=60).length;
+      const ov=cs.filter(c=>!isDone(c)&&dn(c)<0).length,c30=cs.filter(c=>dn(c)>=0&&dn(c)<=30).length,c60=cs.filter(c=>dn(c)>30&&dn(c)<=60).length;
       return `<div class="unit"><div class="row"><h3>${agTag(a.name)} ${esc(d.name)} dashboard</h3><a class="cm" href="#${k}-clauses">${canManage(u,k)?"Edit all clauses":"View all clauses"} →</a></div>
       <div class="stats"><a class="stat link" href="#${k}" title="Open the ${esc(d.name)} dashboard"><b>${ov+c30+c60}</b>total clause${ov+c30+c60===1?"":"s"} to review in the next 60 days<span class="go">View →</span></a><div class="stat ${ov?'hot':''}"><b>${ov}</b>overdue</div><div class="stat"><b>${c30}</b>due in less than 30 days</div><div class="stat"><b>${c60}</b>due in 31–60 days</div></div></div>`})).join('')}
   </div>${ART}</div>
@@ -367,25 +388,25 @@ function vUnit(k){
   const ap=canApprove(u,k),sb=isSub(u,k);
   const del=activeDels().find(d=>d.unit===k);
   const tA=S.subs.filter(s=>s.state==='submitted'&&cs.some(c=>c.id===s.clauseId));
-  const tS=cs.filter(c=>c.status!=='done'&&!pending(c));
+  const tS=cs.filter(c=>!isDone(c)&&!pending(c));
   const mine=S.subs.filter(s=>s.state==='submitted'&&s.by===u.id&&cs.some(c=>c.id===s.clauseId));
   const hist=S.subs.filter(s=>s.state!=='submitted'&&cs.some(c=>c.id===s.clauseId)).sort((a,b)=>(b.decidedAt||b.at)-(a.decidedAt||a.at));
   const nextAct=c=>{const p=pending(c);
     if(p){if(ap)return `<button class="sm" data-review="${p.id}">Review</button>`;
       if(sb)return `<span class="small mute">Waiting for RO</span>${p.by===u.id?` <button class="ghost sm" data-withdraw="${p.id}">Withdraw</button>`:''}`;
-      return '<span class="small mute">With RO</span>'}
-    if(c.status!=='done'){if(sb){const ls=lastSub(c);return `<button class="sm" data-submit="${c.id}">Send to RO</button>${ls&&ls.state==='rejected'?`<br><span class="small" style="color:var(--bad)">Returned by RO: ${esc(ls.comment)}</span>`:''}`}return '<span class="small mute">Waiting for officer</span>'}
-    return '<span class="small mute">Nothing to do</span>'};
+      return '<span class="small mute">Waiting for RO</span>'}
+    if(!isDone(c)){if(sb){const ls=lastSub(c);return `<button class="sm" data-submit="${c.id}">Send to RO</button>${ls&&ls.state==='rejected'?`<br><span class="small" style="color:var(--bad)">Returned by RO: ${esc(ls.comment)}</span>`:''}`}return '<span class="small mute">Waiting for officer</span>'}
+    {const o=pd(next(c));o.setDate(o.getDate()-14);return `<span class="small mute">Nothing yet<br>Opens ${fmt(ymd(o))}</span>`}};
   const cl=id=>S.clauses.find(c=>c.id===id);
   app.innerHTML=`<div class="wrap">
   <p class="small"><a href="#home">Main menu</a> › ${agTag(un.a.name)}</p>
   <div class="row" style="justify-content:space-between"><h1>${esc(un.d.name)} dashboard</h1><a class="cm" href="#${k}-clauses">Clause management →</a><span style="flex:1"></span>${rlTag(ap?(u.roles[k]==='approver'?'You approve here':'Acting approver'):sb?'You submit here':u.admin?'Admin view':'View only')}</div>
   <p class="mute">Approver: ${approvers(k).map(x=>esc(x.name)).join(', ')||'not assigned'}${del?` · ${esc(uname(del.from))} is away until ${fmt(del.until)}, ${esc(uname(del.to))} is covering`:''}</p>
   ${!cs.length?'<section><h2>Clauses</h2><p class="empty">No clauses yet. A manager or admin can add them.</p></section>':''}
-  ${[['Overdue or due within 30 days','Nothing overdue or due in the next 30 days.',c=>days(next(c))<=30],['Upcoming in 31 to 60 days','Nothing coming up in 31 to 60 days.',c=>days(next(c))>30&&days(next(c))<=60],['Due in more than 60 days','',c=>days(next(c))>60]].map(([h,empty,f])=>{const list=cs.filter(f).sort((a,b)=>next(a).localeCompare(next(b)));
+  ${[['Overdue','Nothing overdue.',c=>days(next(c))<0,'bad'],['Due within 30 days','Nothing due in the next 30 days.',c=>days(next(c))>=0&&days(next(c))<=30,'warn'],['Upcoming in 31 to 60 days','Nothing coming up in 31 to 60 days.',c=>days(next(c))>30&&days(next(c))<=60,''],['Due in more than 60 days','',c=>days(next(c))>60,'']].map(([h,empty,f,tone])=>{const list=cs.filter(f).sort((a,b)=>next(a).localeCompare(next(b)));
   if(!cs.length||(!list.length&&!empty))return '';
-  return `<section><div class="row" style="margin-bottom:12px"><h2>${h}</h2><span class="pill">${list.length} clause${list.length===1?'':'s'}</span></div>${!list.length?`<p class="empty">${empty}</p>`:`<div class="card scroll" style="padding:8px"><table class="stack"><thead><tr><th>Clause</th><th>What is expected</th><th>Last done</th><th>Next to be done</th><th>Link to SharePoint for approvals</th><th>Mode</th><th>Status</th><th>Next action</th></tr></thead><tbody>
-  ${list.map(c=>`<tr><td><span class="pill">${esc(c.policy||"IM8")}</span> <b>${esc(c.ref)}</b><br>${esc(c.title)}</td><td>${esc(c.desc)}</td><td>${fmt(c.lastDone)}</td><td>${fmt(next(c))}</td><td class="sp">${esc(c.sp)}</td><td><span class="pill">${c.mode==='auto'?'Automated':'Manual'}</span></td><td><div class="row">${dueTag(c)}${pending(c)?'<span class="pill warn">With RO</span>':''}${ap||u.admin?`<button class="ghost sm" data-toggle="${c.id}">${c.status==='done'?'Set not done':'Set done'}</button>`:''}</div></td><td>${nextAct(c)}</td></tr>`).join('')}
+  return `<section class="dsec ${tone}"><div class="row" style="margin-bottom:12px"><h2>${h}</h2><span class="pill ${tone}">${list.length} clause${list.length===1?'':'s'}</span></div>${!list.length?`<p class="empty">${empty}</p>`:`<div class="card scroll" style="padding:8px"><table class="stack"><thead><tr><th>Clause</th><th>What is expected</th><th>Last done</th><th>Next to be done</th><th>Mode</th><th>Status</th><th>Next action</th></tr></thead><tbody>
+  ${list.map(c=>`<tr><td><span class="pill">${esc(c.policy||"IM8")}</span> <b>${esc(c.ref)}</b><br>${esc(c.title)}</td><td>${esc(c.desc)}</td><td>${fmt(c.lastDone)}</td><td>${fmt(next(c))}</td><td>${modeTag(c)}</td><td><div class="row">${dueTag(c)}</div></td><td>${nextAct(c)}</td></tr>`).join('')}
   </tbody></table></div>`}</section>`}).join('')}
   <section><h2>Approval history</h2><div class="card scroll" style="padding:8px"><table class="stack"><thead><tr><th>Date</th><th>Clause</th><th>Submitted by</th><th>Decision</th><th>By</th><th>Comment</th></tr></thead><tbody>
   ${hist.map(s=>{const c=cl(s.clauseId);return `<tr><td>${fmtT(s.decidedAt||s.at)}</td><td><b>${esc(c.ref)}</b> ${esc(c.title)}</td><td>${esc(uname(s.by))}</td><td><span class="pill ${s.state==='approved'?'ok':s.state==='rejected'?'bad':''}">${s.state==='approved'?'Approved':s.state==='rejected'?'Returned':'Withdrawn'}</span></td><td>${s.decidedBy?esc(uname(s.decidedBy)):'—'}</td><td>${esc(s.comment||'')}<button class="ghost sm" data-view="${s.id}" style="margin-left:6px">Details</button></td></tr>`}).join('')||'<tr><td colspan="6" class="empty">No decisions yet.</td></tr>'}
@@ -400,8 +421,8 @@ function vClauses(k){
   <div class="row" style="justify-content:space-between"><h1>${esc(un.d.name)} clause management</h1>${rlTag(ed?'You can edit':'View only')}</div>
   <p class="mute">${ed?'Add, edit or remove the clauses this department must follow. Changes show on the dashboard straight away.':'These are all the clauses this department must follow. Only the department manager can change them.'}</p>
   ${ed?`<div class="row" style="justify-content:flex-end;margin-top:12px"><button data-addclause="${k}">Add clause</button></div>`:''}
-  <section><div class="card scroll" style="padding:8px"><table class="stack"><thead><tr><th>IM or policy</th><th>Clause</th><th>What is expected</th><th>How often</th><th>Last done</th><th>Next due</th><th>Mode</th><th>Link to SharePoint for approvals</th>${ed?'<th></th>':''}</tr></thead><tbody>
-  ${cs.map(c=>`<tr><td><span class="pill">${esc(c.policy||'IM8')}</span></td><td><b>${esc(c.ref)}</b><br>${esc(c.title)}</td><td>${esc(c.desc)}</td><td>${esc(c.freq)}</td><td>${fmt(c.lastDone)}</td><td>${fmt(next(c))}</td><td>${c.mode==='auto'?`Automated<br><span class="small mute">Match on ${esc(c.logic?.key)}; watch ${esc(c.logic?.cols.join(', '))}</span>`:'Manual'}</td><td class="sp">${esc(c.sp)}</td>${ed?`<td><div class="row"><button class="ghost sm" data-editclause="${c.id}">Edit</button><button class="ghost sm" data-delclause="${c.id}">Delete</button></div></td>`:''}</tr>`).join('')||`<tr><td colspan="9" class="empty">No clauses yet.${ed?' Use Add clause to create the first one.':''}</td></tr>`}
+  <section><div class="card scroll" style="padding:8px"><table class="stack"><thead><tr><th>IM or policy</th><th>Clause</th><th>What is expected</th><th>How often</th><th>Last done</th><th>Next due</th><th>Mode</th>${ed?'<th></th>':''}</tr></thead><tbody>
+  ${cs.map(c=>`<tr><td><span class="pill">${esc(c.policy||'IM8')}</span></td><td><b>${esc(c.ref)}</b><br>${esc(c.title)}</td><td>${esc(c.desc)}</td><td>${esc(c.freq)}</td><td>${fmt(c.lastDone)}</td><td>${fmt(next(c))}</td><td>${c.mode==='auto'?`${modeTag(c)}<br><span class="small mute">Match on ${esc(c.logic?.key)}; watch ${esc(c.logic?.cols.join(', '))}</span>`:modeTag(c)}</td>${ed?`<td><div class="row"><button class="ghost sm" data-editclause="${c.id}">Edit</button><button class="ghost sm" data-delclause="${c.id}">Delete</button></div></td>`:''}</tr>`).join('')||`<tr><td colspan="8" class="empty">No clauses yet.${ed?' Use Add clause to create the first one.':''}</td></tr>`}
   </tbody></table></div></section></div>`;
 }
 function vReminders(){
@@ -415,6 +436,12 @@ function vAdmin(){
   if(!u.admin){app.innerHTML=`<div class="wrap"><h1>Admin</h1><p class="mute">Only admins can open this page. Log out and log in as aisha to try it.</p></div>`;return}
   const opts=(sel,list=S.users)=>list.map(x=>`<option value="${x.id}" ${x.id===sel?'selected':''}>${esc(x.name)} (${esc(label(x))})</option>`).join('');
   app.innerHTML=`<div class="wrap"><h1>Admin</h1>
+  <section><h2>People and agencies</h2><p class="mute">Choose which agency each person belongs to and set their job title. Then give them a role in a department below.</p>
+  <div class="card scroll" style="padding:8px"><table class="stack"><thead><tr><th>Name</th><th>Agency</th><th>Job title</th><th></th></tr></thead><tbody>
+  ${byAg(S.users.filter(x=>!x.admin)).map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${S.agencies.map(a=>`<label class="chk"><input type="checkbox" data-ag="${x.id}|${a.id}" ${ags(x).includes(a.id)?'checked':''}> ${esc(a.name)}</label>`).join('')}</td><td><input data-title="${x.id}" value="${esc(x.title)}" list="titleList" aria-label="Job title for ${esc(x.name)}"></td><td><button class="ghost sm" data-deluser="${x.id}">Remove</button></td></tr>`).join('')}
+  </tbody></table></div>
+  <form id="pf" class="f2" style="margin-top:14px"><label>New person's name<input id="p_name" required></label><label>Agency<select id="p_ag">${S.agencies.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></label><label>Job title<input id="p_title" list="titleList" required placeholder="e.g. IT Officer"></label><div style="align-self:end"><button type="submit">Add person</button></div></form>
+  <datalist id="titleList">${['CEO','IT Manager','IT Officer','HR Manager','HR Officer','Finance Manager','Finance Officer'].map(t=>`<option value="${t}">`).join('')}</datalist></section>
   <section><h2>Roles by department</h2><div class="card scroll" style="padding:8px"><table class="stack"><thead><tr><th>Department</th><th>Approvers</th><th>Submitters</th></tr></thead><tbody>
   ${units().map(n=>`<tr><td>${agTag(n.a.name)}<br><b>${esc(n.d.name)}</b></td>${['approver','submitter'].map(r=>`<td>${S.users.filter(x=>x.roles[n.key]===r).map(x=>`<span class="chip">${esc(x.name)}<button aria-label="Remove ${esc(x.name)}" data-unrole="${n.key}|${x.id}">×</button></span>`).join('')}
     <select data-addrole="${n.key}|${r}" aria-label="Add ${r}" style="margin-top:6px"><option value="">+ Add ${r}</option>${opts('',S.users.filter(x=>!x.roles[n.key]&&!x.admin&&ags(x).includes(n.a.id)))}</select></td>`).join('')}</tr>`).join('')}
@@ -424,10 +451,6 @@ function vAdmin(){
   <label>Approver on leave<select id="d_from">${opts('')}</select></label><label>Covering person<select id="d_to">${opts('')}</select></label>
   <label>Until<input type="date" id="d_until" value="${addM(today(),0)}"></label><div style="align-self:end"><button type="submit">Reassign</button></div></form>
   <ul class="clean" style="margin-top:14px">${activeDels().map(d=>`<li><span>${unitTag(d.unit)}:${esc(uname(d.from))} → ${esc(uname(d.to))} until ${fmt(d.until)}</span><button class="ghost sm" data-enddel="${d.id}">End now</button></li>`).join('')||'<li class="empty">No reassignments active.</li>'}</ul></div></section>
-  <section><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>Clauses</h2><button data-editclause="">New clause</button></div>
-  <div class="card scroll" style="padding:8px"><table class="stack"><thead><tr><th>Clause</th><th>Department</th><th>Mode</th><th>Frequency</th><th></th></tr></thead><tbody>
-  ${S.clauses.map(c=>`<tr><td><span class="pill">${esc(c.policy||"IM8")}</span> <b>${esc(c.ref)}</b> ${esc(c.title)}</td><td>${unitTag(c.unit)}</td><td>${c.mode==='auto'?`Automated<br><span class="small mute">Match on ${esc(c.logic?.key)}; watch ${esc(c.logic?.cols.join(', '))}; flag over ${c.logic?.pct}%</span>`:'Manual'}</td><td>${esc(c.freq)}</td><td><div class="row"><button class="ghost sm" data-editclause="${c.id}">Edit</button><button class="ghost sm" data-delclause="${c.id}">Delete</button></div></td></tr>`).join('')}
-  </tbody></table></div></section>
   <section class="card"><h2>Demo data</h2><p class="mute">Put back the sample agencies, people and clauses.</p><button class="bad" id="reset">Reset demo</button></section></div>`;
 }
 
@@ -436,7 +459,7 @@ let draft=null;
 function mSubmit(cid){
   const c=S.clauses.find(x=>x.id===cid);draft={c,data:null,diff:null};
   open(`<div class="row" style="justify-content:space-between"><h2>${esc(c.ref)} ${esc(c.title)}</h2><button class="ghost sm" data-close>Close</button></div>
-  <p class="mute" style="margin:0">${unitTag(c.unit)} ·${c.mode==='auto'?'Automated':'Manual'} · goes to ${approvers(c.unit).map(x=>esc(x.name)).join(', ')||'no approver yet'}</p>
+  <p class="mute" style="margin:0">${unitTag(c.unit)} · ${modeTag(c)} · goes to ${approvers(c.unit).map(x=>esc(x.name)).join(', ')||'no approver yet'}</p>
   ${c.guide.length?`<div><h3>How to do it</h3><ol class="steps" style="margin-top:8px">${c.guide.map(g=>`<li>${esc(g)}</li>`).join('')}</ol></div>`:''}
   <label>${c.mode==='auto'?'Raw data file (Excel or CSV)':'Attach file (optional)'}<input type="file" id="file" accept=".xlsx,.xls,.csv"></label>
   ${c.mode==='auto'?`<div class="row"><span class="small mute">No file handy?</span><button class="ghost sm" id="sample">Use a sample file</button></div>`:''}
@@ -455,7 +478,9 @@ function mSubmit(cid){
   $('#sample')?.addEventListener('click',()=>show(c.baseline?mutate(c.baseline):{cols:['ID','Item'],rows:[['1','Sample']]},'sample_upload.xlsx'));
   $('#send').addEventListener('click',()=>{
     S.subs.push({id:uid(),clauseId:c.id,by:me().id,at:Date.now(),state:'submitted',file:draft.file||'',cols:draft.data?.cols,rows:draft.data?.rows,note:$('#note').value.trim(),diff:draft.diff});
-    save();close();render();toast(`Sent to ${approvers(c.unit).map(x=>x.name).join(', ')||'RO'}`)});
+    save();close();render();
+    const ros=approvers(c.unit).map(x=>esc(x.name)).join(', ')||'your manager';
+    notice('Sent to your RO',`<b>${esc(c.ref)} ${esc(c.title)}</b> has been sent for approval. A record has been emailed to you and your manager (${ros}).`)});
 }
 function readFile(f){
   return f.arrayBuffer().then(buf=>{
@@ -481,8 +506,12 @@ function mView(sid,review){
   if(!review)return;
   const decide=st=>{const cm=$('#cmt').value.trim();if(st==='rejected'&&!cm){$('#cmt').focus();toast('Add a comment so the submitter knows what to fix');return}
     s.prev=c.baseline;s.state=st;s.decidedBy=me().id;s.decidedAt=Date.now();s.comment=cm;
+    if(st==='approved'){c.status='done';c.lastDone=today()}
     if(st==='approved'&&s.rows&&c.mode==='auto')c.baseline={name:s.file,cols:s.cols,rows:s.rows};
-    save();close();render();toast(st==='approved'?'Approved. Remember to set the clause status to done.':'Returned to submitter')};
+    save();close();render();
+    const who=esc(uname(s.by)),cl=`<b>${esc(c.ref)} ${esc(c.title)}</b>`;
+    if(st==='approved')notice('Status approved, email sent',`${cl} is approved. An email has been sent to you and ${who}. The clause is now marked as done.`);
+    else notice('Returned, email sent',`${cl} has been returned to ${who} with your comment. An email has been sent to you and ${who}.`)};
   $('#approve').addEventListener('click',()=>decide('approved'));
   $('#reject').addEventListener('click',()=>decide('rejected'));
 }
@@ -501,7 +530,7 @@ function mClause(cid,unit){
   <label>How often<select id="c_freq">${Object.keys(FREQ).map(f=>`<option ${f===c.freq?'selected':''}>${f}</option>`).join('')}</select></label>
   <label>Last done<input type="date" id="c_last" value="${esc(c.lastDone)}"></label></div>
   <label>What is expected<textarea id="c_desc" placeholder="What must be checked or done each time">${esc(c.desc)}</textarea></label>
-  <label>Link to SharePoint for approvals (text only)<input id="c_sp" value="${esc(c.sp)}"></label>
+  
   <label>Guide for submitters (one step per line)<textarea id="c_guide">${esc(c.guide.join('\n'))}</textarea></label>
   <fieldset class="card" style="background:var(--bg)"><legend><b>Mode</b></legend>
    <div class="row"><label class="row"><input type="radio" name="mode" value="manual" style="width:auto;min-height:0" ${c.mode!=='auto'?'checked':''}> Manual: submitter attaches a file and writes to the approver</label>
@@ -519,7 +548,7 @@ function mClause(cid,unit){
   $('#c_base').addEventListener('change',async e=>{const f=e.target.files[0];if(f)try{base={name:f.name,...await readFile(f)};toast(`Loaded ${base.rows.length} rows`)}catch(err){toast('Could not read that file')}});
   $('#cf').addEventListener('submit',e=>{e.preventDefault();
     const mode=sheet.querySelector('[name=mode]:checked').value;
-    const o={unit:$('#c_unit').value,policy:$('#c_pol').value.trim()||'IM8',ref:$('#c_ref').value.trim(),title:$('#c_title').value.trim(),desc:$('#c_desc').value.trim(),freq:$('#c_freq').value,lastDone:$('#c_last').value,sp:$('#c_sp').value.trim(),guide:$('#c_guide').value.split('\n').map(x=>x.trim()).filter(Boolean),mode,
+    const o={unit:$('#c_unit').value,policy:$('#c_pol').value.trim()||'IM8',ref:$('#c_ref').value.trim(),title:$('#c_title').value.trim(),desc:$('#c_desc').value.trim(),freq:$('#c_freq').value,lastDone:$('#c_last').value,guide:$('#c_guide').value.split('\n').map(x=>x.trim()).filter(Boolean),mode,
       logic:mode==='auto'?{key:$('#c_key').value.trim(),cols:$('#c_cols').value.split(',').map(x=>x.trim()).filter(Boolean),pct:+$('#c_pct').value||0}:null,baseline:mode==='auto'?base:null};
     if(mode==='auto'&&!o.logic.key){$('#c_key').focus();toast('Say which column identifies a row');return}
     if(cid)Object.assign(c,o);else S.clauses.push({id:uid(),status:'not done',...o});
@@ -534,18 +563,27 @@ document.addEventListener('click',e=>{
   else if(d.review)mView(d.review,true);
   else if(d.view)mView(d.view,false);
   else if(d.withdraw){const s=S.subs.find(x=>x.id===d.withdraw);s.state='withdrawn';s.decidedAt=Date.now();save();render();toast('Withdrawn. You can start it again from Things to submit.')}
-  else if(d.toggle){const c=S.clauses.find(x=>x.id===d.toggle);if(c.status==='done')c.status='not done';else{c.status='done';c.lastDone=today()}save();render()}
   else if(d.unrole){const[k,id]=d.unrole.split('|');delete S.users.find(x=>x.id===id).roles[k];save();render()}
   else if(d.enddel){S.dels=S.dels.filter(x=>x.id!==d.enddel);save();render()}
   else if('editclause'in d)mClause(d.editclause);
   else if(d.addclause)mClause('',d.addclause);
   else if(d.delclause){if(b.textContent==='Delete'){b.textContent='Sure?';b.classList.add('bad');return}S.clauses=S.clauses.filter(x=>x.id!==d.delclause);save();render();toast('Clause deleted')}
+  else if(d.deluser){if(b.textContent!=='Sure?'){b.textContent='Sure?';b.classList.add('bad');return}const x=S.users.find(y=>y.id===d.deluser);S.users=S.users.filter(y=>y.id!==x.id);S.dels=(S.dels||[]).filter(z=>z.from!==x.id&&z.to!==x.id);save();render();toast(`${x.name} removed`)}
   else if(b.id==='reset'){if(b.textContent!=='Yes, reset'){b.textContent='Yes, reset';return}S=seed();save();render();toast('Demo data reset')}
 });
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.addrole&&t.value){const[k,r]=t.dataset.addrole.split('|');S.users.find(x=>x.id===t.value).roles[k]=r;save();render()}
+  if(t.dataset.ag){const[id,a]=t.dataset.ag.split('|'),x=S.users.find(y=>y.id===id);let l=ags(x).filter(z=>z!==a);if(t.checked)l=S.agencies.map(g=>g.id).filter(g=>g===a||l.includes(g));
+    if(!l.length){t.checked=true;toast('Everyone needs at least one agency');return}
+    x.agency=l.length===1?l[0]:l;if(!t.checked)Object.keys(x.roles).filter(k=>k.startsWith(a+'-')).forEach(k=>delete x.roles[k]);save();render();toast(t.checked?`${x.name} added to ${agName(a)}`:`${x.name} removed from ${agName(a)} and its roles`)}
+  if(t.dataset.title){const x=S.users.find(y=>y.id===t.dataset.title),v=t.value.trim();if(!v){t.value=x.title;return}x.title=v;x.allDepts=/CEO/i.test(v);save();render();toast(`${x.name} is now ${v}`)}
 });
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='pf')return;e.preventDefault();
+  const name=$('#p_name').value.trim(),title=$('#p_title').value.trim();if(!name||!title)return;
+  const x={id:uid(),name,agency:$('#p_ag').value,title,allDepts:/CEO/i.test(title),roles:{},login:name.split(' ')[0].toLowerCase()};
+  S.users.push(x);save();render();toast(`${name} added. Give them a role below.`)});
 document.addEventListener('submit',e=>{
   if(e.target.id!=='delf')return;e.preventDefault();
   const o={id:uid(),unit:$('#d_unit').value,from:$('#d_from').value,to:$('#d_to').value,until:$('#d_until').value};
@@ -588,8 +626,9 @@ function render(){
   if(!u){vLogin();return}
   $('#whoami').innerHTML=`<b>${esc(u.name)}</b>${who(u)}`;
   const n=reminders(u).length;$('#bell').innerHTML=`Reminders${n?` <span class="badge">${n}</span>`:''}`;
-  $('#adminLink').style.display=u.admin?'':'none';
+  $('#adminLink').style.display=u.admin?'':'none';$('#homeLink').style.display=$('#bell').style.display=u.admin?'none':'';
   const h=location.hash.slice(1);
+  if(u.admin&&h!=='admin'&&h!=='people'){location.replace('#admin');return}
   if(h==='admin')vAdmin();else if(h==='reminders')vReminders();else if(h==='people')vPeople();else if(/-clauses$/.test(h)&&unitOf(h.slice(0,-8))&&seesUnit(u,h.slice(0,-8)))vClauses(h.slice(0,-8));else if(unitOf(h)&&seesUnit(u,h))vUnit(h);
   else if(unitOf(h.replace(/-clauses$/,"")))app.innerHTML=`<div class="wrap"><h1>No access</h1><p class="mute">This is the ${unitTag(h.replace(/-clauses$/,""))} dashboard. You can only open dashboards for the departments you work in.</p><p><a href="#home">Back to main menu</a></p></div>`;else vHome();
 }
