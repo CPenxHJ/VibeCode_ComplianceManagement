@@ -1,0 +1,6 @@
+ID,Account,Role,Status,Last login
+P-01,root-db01,DB admin,Active,2026-12-08
+P-02,svc-backup,Service,Disabled,2026-12-01
+P-03,adm-firewall,Network admin,Active,2026-12-05
+P-04,adm-ad,Directory admin,Active,2026-12-09
+P-05,adm-cloud,Cloud admin,Active,2026-12-10

@@ -77,6 +77,8 @@ input.num{width:64px;display:inline-block;padding:4px 8px;margin:0 4px}tr.off td
 .tag{display:inline-block;border-radius:8px;padding:1px 8px;font-size:13px;font-weight:800;white-space:nowrap;margin:1px 4px 1px 0;vertical-align:middle}
 .tag.ag{background:light-dark(#d3f4dd,#16402a);color:light-dark(#0a6b35,#7fe3a6)}
 .tag.ag-bravo{background:light-dark(#d6ecff,#14324d);color:light-dark(#0b4f8a,#8cc8ff)}
+.urole{margin:2px 0}
+details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:12px;padding:6px 0;margin-bottom:8px}details.fold>summary::-webkit-details-marker{display:none}details.fold>summary h2{margin:0}details.fold>summary::before{content:"▸";font-size:18px;color:var(--pri);transition:transform .15s}details.fold[open]>summary::before{transform:rotate(90deg)}details.fold>summary:hover h2{text-decoration:underline}
 .pplchk{display:flex;flex-wrap:wrap;gap:4px 0}.pplchk .chk .small{font-weight:600}
 ul.dg{margin:0;padding-left:18px}ul.dg li{margin:2px 0}
 .golist{display:flex;flex-direction:column;gap:5px;margin-top:6px}a.gochip{display:block;font-size:12.5px;font-weight:800;text-decoration:none;padding:4px 9px;border-radius:9px;line-height:1.3;background:light-dark(#d3f4dd,#16402a);color:light-dark(#0a6b35,#7fe3a6)}a.gochip.ag-bravo{background:light-dark(#d6ecff,#14324d);color:light-dark(#0b4f8a,#8cc8ff)}a.gochip:hover{filter:brightness(.95);text-decoration:underline}
@@ -426,9 +428,9 @@ function vUnit(k){
   return `<section class="dsec ${tone}"><div class="row" style="margin-bottom:12px"><h2>${h}</h2><span class="pill ${tone}">${list.length} clause${list.length===1?'':'s'}</span></div>${!list.length?`<p class="empty">${empty}</p>`:`<div class="card scroll" style="padding:8px"><table class="stack dl-dsec" data-sec="${h}"><thead><tr><th>Clause</th><th>What is expected</th><th>Last done</th><th>Next to be done</th><th>Mode</th><th>Status</th><th>Next action</th></tr></thead><tbody>
   ${list.map(c=>`<tr><td><span class="pill">${esc(c.policy||"IM8")}</span> <b>${esc(c.ref)}</b><br>${esc(c.title)}</td><td>${esc(c.desc)}</td><td>${fmt(c.lastDone)}</td><td>${fmt(next(c))}</td><td>${modeTag(c)}</td><td><div class="row">${dueTag(c)}</div></td><td>${nextAct(c)}</td></tr>`).join('')}
   </tbody></table></div>`}</section>`}).join('')}
-  <section><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>Approval history</h2>${hist.length?dlBtn("#dl-hist",`${k}-approval-history`):""}</div><div class="card scroll" style="padding:8px"><table class="stack" id="dl-hist"><thead><tr><th>Date</th><th>Clause</th><th>Submitted by</th><th>Decision</th><th>By</th><th>Comment</th></tr></thead><tbody>
+  <section><details class="fold"><summary><h2>Approval history</h2><span class="small mute">${hist.length} decision${hist.length===1?"":"s"} recorded</span></summary>${hist.length?`<div class="row" style="justify-content:flex-end;margin-bottom:10px">${dlBtn("#dl-hist",`${k}-approval-history`)}</div>`:""}<div class="card scroll" style="padding:8px"><table class="stack" id="dl-hist"><thead><tr><th>Date</th><th>Clause</th><th>Submitted by</th><th>Decision</th><th>By</th><th>Comment</th></tr></thead><tbody>
   ${hist.map(s=>{const c=cl(s.clauseId);return `<tr><td>${fmtT(s.decidedAt||s.at)}</td><td><b>${esc(c.ref)}</b> ${esc(c.title)}</td><td>${esc(uname(s.by))}</td><td><span class="pill ${s.state==='approved'?'ok':s.state==='rejected'?'bad':''}">${s.state==='approved'?'Approved':s.state==='rejected'?'Returned':'Withdrawn'}</span></td><td>${s.decidedBy?esc(uname(s.decidedBy)):'—'}</td><td>${esc(s.comment||'')}<button class="ghost sm" data-view="${s.id}" style="margin-left:6px">Details</button></td></tr>`}).join('')||'<tr><td colspan="6" class="empty">No decisions yet.</td></tr>'}
-  </tbody></table></div></section></div>`;
+  </tbody></table></div></details></section></div>`;
 }
 
 function vClauses(k){
@@ -502,7 +504,7 @@ function vEmails(k){
   <div class="card scroll" style="padding:8px"><table class="stack"><thead><tr><th>Person</th><th>Reminders in their digest</th></tr></thead><tbody>
   ${pvP.map(g=>`<tr><td><b>${esc(g.p.name)}</b><br><span class="small mute">1 email${g.items.length>1?` with ${g.items.length} reminders`:''}</span></td><td><ul class="dg">${g.items.map(e=>`<li>${RM_ROWS.find(r=>r[0]===e.id)[1]}: ${e.cl}, ${e.why} <span class="small mute">(${RM_FREQ[e.freq].toLowerCase()}${e.freq==='weekly'?`, ${M.day}`:''})</span></li>`).join('')}</ul></td></tr>`).join('')||'<tr><td colspan="2" class="empty">No reminders would go out right now.</td></tr>'}
   </tbody></table></div></section>
-  <section><h2>Sent history</h2><p class="mute" style="margin-top:0">The record of who was reminded, about what, and when, over the last 30 days. Demo only: worked out from the current settings and clauses.</p>
+  <section><details class="fold"><summary><h2>Sent history</h2><span class="small mute">${hEmails} digest${hEmails===1?"":"s"} in the last 30 days</span></summary><p class="mute" style="margin-top:0">The record of who was reminded, about what, and when, over the last 30 days. Demo only: worked out from the current settings and clauses.</p>
   <div class="stats" style="margin-bottom:12px"><div class="stat"><b>${hEmails}</b>digest email${hEmails===1?"":"s"} sent</div><div class="stat"><b>${hPeople.length}</b>${hPeople.length===1?"person":"people"} emailed</div><div class="stat"><b>${new Set(hSum.map(g=>g.c.id)).size}</b>clause${new Set(hSum.map(g=>g.c.id)).size===1?"":"s"} reminded</div></div>
   <h3>Who received them</h3>
   <div class="card scroll" style="padding:8px"><table class="stack"><thead><tr><th>Person</th><th>Digests received</th><th>Reminders in them</th><th>Last sent</th></tr></thead><tbody>
@@ -514,7 +516,7 @@ function vEmails(k){
   </tbody></table></div>
   ${dg.length?`<details class="card" style="margin-top:12px;padding:10px 14px"><summary style="cursor:pointer;font-weight:800">Every digest, newest first (${dg.length})</summary><table class="stack" style="margin-top:8px"><thead><tr><th>Date</th><th>To</th><th>Reminders included</th></tr></thead><tbody>
   ${dg.map(d=>`<tr><td>${fmt(d.day)}</td><td><b>${esc(d.p.name)}</b></td><td><ul class="dg">${d.items.map(e=>`<li>${RM_ROWS.find(r=>r[0]===e.id)[1]}: <b>${esc(e.c.ref)}</b> ${esc(e.c.title)}, ${e.why}</li>`).join('')}</ul></td></tr>`).join('')}
-  </tbody></table></details>`:''}</section>${auditSection(k,'emails')}</div>`;
+  </tbody></table></details>`:''}</details></section>${auditSection(k,'emails')}</div>`;
 }
 function vAdmin(){
   const u=me();
@@ -658,10 +660,10 @@ function logAudit(unit,area,action,detail){S.audit=S.audit||[];S.audit.push({id:
 const CL_FIELDS={policy:'IM or policy',ref:'Reference',title:'Name',desc:'What is expected',freq:'How often',lastDone:'Last done',mode:'Mode',unit:'Department'};
 const short=v=>{v=String(v??'');return v.length>40?v.slice(0,40)+'…':v||'(blank)'};
 function auditSection(k,area){const l=(S.audit||[]).filter(a=>a.unit===k&&a.area===area).sort((a,b)=>b.at-a.at);
-  return `<section><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>Audit log</h2>${l.length?dlBtn('#dl-audit',`${k}-${area}-audit-log`):''}</div><p class="mute" style="margin-top:0">Every change made on this page: who made it and when. Entries can't be edited or deleted.</p>
+  return `<section><details class="fold"><summary><h2>Audit log</h2><span class="small mute">${l.length} change${l.length===1?"":"s"} recorded</span></summary>${l.length?`<div class="row" style="justify-content:flex-end;margin-bottom:10px">${dlBtn("#dl-audit",`${k}-${area}-audit-log`)}</div>`:""}<p class="mute" style="margin-top:0">Every change made on this page: who made it and when. Entries can't be edited or deleted.</p>
   <div class="card scroll" style="padding:8px"><table class="stack" id="dl-audit"><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Details</th></tr></thead><tbody>
   ${l.map(a=>`<tr><td>${fmtT(a.at)}</td><td><b>${esc(uname(a.by))}</b></td><td>${esc(a.action)}</td><td>${esc(a.detail)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">No changes recorded yet.</td></tr>'}
-  </tbody></table></div></section>`}
+  </tbody></table></div></details></section>`}
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -722,7 +724,7 @@ function vPeople(){
   const scope=u.admin?'everyone in every company':u.allDepts?`everyone in ${ags(u).map(agName).join(" and ")}`:'people who work in the same departments as you';
   app.innerHTML=`<div class="wrap"><h1>People</h1><p class="mute">You can see ${esc(scope)}.</p>
   <section><div class="card scroll" style="padding:8px"><table class="stack"><thead><tr><th>Name</th><th>Company</th><th>Job title</th><th>Departments and roles</th></tr></thead><tbody>
-  ${list.map(x=>`<tr><td><b>${esc(x.name)}</b>${x.id===u.id?' <span class="pill pri">You</span>':''}</td><td>${x.admin?agTag('All Companies'):ags(x).map(a=>agTag(agName(a))).join('')}</td><td>${rlTag(x.title)}</td><td>${unitsOf(x).map(k=>`${esc(unitOf(k).d.name)}: ${rlTag(x.roles[k]||'acting approver')}`).join(' ')||(x.admin?'Manages roles and clauses':x.allDepts?'Oversees all departments':'')}</td></tr>`).join('')}
+  ${list.map(x=>`<tr><td><b>${esc(x.name)}</b>${x.id===u.id?' <span class="pill pri">You</span>':''}</td><td>${x.admin?agTag('All Companies'):ags(x).map(a=>agTag(agName(a))).join('')}</td><td>${rlTag(x.title)}</td><td>${unitsOf(x).map(k=>`<div class="urole">${ags(x).length>1?agTag(unitOf(k).a.name)+' ':''}${esc(unitOf(k).d.name)}: ${rlTag(x.roles[k]||'acting approver')}</div>`).join('')||(x.admin?'Manages people, roles and companies':x.allDepts?'Oversees all departments':'')}</td></tr>`).join('')}
   </tbody></table></div></section></div>`;
 }
 document.addEventListener('click',e=>{
