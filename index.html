@@ -64,7 +64,7 @@ h1.title{white-space:nowrap;font-size:clamp(26px,4.2vw,50px);margin-bottom:8px}
 a.stat{color:var(--ink);text-decoration:none;border-color:var(--acc);transition:transform .15s}
 a.stat:hover{transform:translateY(-2px)}
 a.stat.link{border-color:var(--pri)}a.stat.link .go{color:var(--pri)}
-.unit{margin-top:22px}.unit h3{margin:0}.unit .stats{margin-top:8px}
+.unit{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.unit:first-of-type{border-top:0;padding-top:0}.uhead{display:flex;align-items:center;justify-content:space-between;gap:12px;white-space:nowrap}.uhead h3{display:flex;align-items:center;gap:8px}.ulinks{display:flex;align-items:center;flex-shrink:0}.ulinks a{font-size:14px;font-weight:800;color:var(--pri);text-decoration:none;padding:4px 12px;border-radius:8px}.ulinks a:hover{background:var(--soft)}.ulinks a+a{border-left:1px solid var(--line);border-radius:0 8px 8px 0}@media(max-width:560px){.uhead{flex-wrap:wrap;white-space:normal}}.unit h3{margin:0}.unit .stats{margin-top:8px}
 a.cm{font-size:14px;font-weight:800;text-decoration:none;padding:4px 12px;border-radius:10px;background:var(--soft);color:var(--pri)}a.cm:hover{background:var(--pri);color:var(--on)}
 .stat .go{display:block;font-size:13px;font-weight:800;color:var(--acc)}
 input.num{width:64px;display:inline-block;padding:4px 8px;margin:0 4px}tr.off td{color:var(--mute)}tr.off td b{color:var(--mute)}
@@ -396,7 +396,7 @@ function vHome(){
       const role=u.roles[k]||(canApprove(u,k)?'acting approver':u.admin?'admin':'');
       const pend=S.subs.filter(s=>s.state==='submitted'&&cs.some(c=>c.id===s.clauseId)).length;
       const ov=cs.filter(c=>!isDone(c)&&dn(c)<0).length,c30=cs.filter(c=>dn(c)>=0&&dn(c)<=30).length,c60=cs.filter(c=>dn(c)>30&&dn(c)<=60).length;
-      return `<div class="unit"><div class="row"><h3>${agTag(a.name)} ${esc(d.name)} dashboard</h3><a class="cm" href="#${k}-clauses">Clause management →</a>${seesEmails(u,k)?`<a class="cm" href="#${k}-emails">Email reminders →</a>`:""}</div>
+      return `<div class="unit"><div class="uhead"><h3>${agTag(a.name)} ${esc(d.name)} dashboard</h3><nav class="ulinks"><a href="#${k}-clauses">Clause management</a>${seesEmails(u,k)?`<a href="#${k}-emails">Email reminders</a>`:""}</nav></div>
       <div class="stats"><a class="stat link" href="#${k}" title="Open the ${esc(d.name)} dashboard"><b>${ov+c30+c60}</b>total clause${ov+c30+c60===1?"":"s"} to review in the next 60 days<span class="go">View →</span></a><div class="stat ${ov?'hot':''}"><b>${ov}</b>overdue</div><div class="stat"><b>${c30}</b>due in less than 30 days</div><div class="stat"><b>${c60}</b>due in 31–60 days</div></div></div>`})).join('')}
   </div>${ART}</div>
   </div>`;
